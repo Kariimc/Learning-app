@@ -140,9 +140,14 @@ class RewardSystem:
         )
         return row["n"] if row else 0
 
+    def daily_goal_size(self, profile_id: int) -> int:
+        from .profiles import ProfileManager
+        prof = ProfileManager(self.db).get(profile_id)
+        return int((prof.settings if prof else {}).get("daily_goal", config.DAILY_GOAL_ACTIVITIES))
+
     def daily_goal_progress(self, profile_id: int) -> dict:
         done = self.activities_today(profile_id)
-        goal = config.DAILY_GOAL_ACTIVITIES
+        goal = self.daily_goal_size(profile_id)
         chest_id = f"chest_{self._today_key()}"
         chest_open = self.db.query_one(
             "SELECT 1 FROM rewards WHERE profile_id=? AND kind='chest' AND reward_id=?",

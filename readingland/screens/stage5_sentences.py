@@ -35,8 +35,8 @@ class Stage5Screen(BaseScreen):
         stage = self.stage_frame(self.GUIDE, self.ACCENT, "Read, then find the picture!")
         self.sentence = WordLine(size_hint_y=0.55)
         stage.add_widget(self.sentence)
-        row = BoxLayout(size_hint_y=None, height=dp(76))
-        self.read_btn = BigButton(text="Read it!", size=(dp(240), dp(76)),
+        row = BoxLayout(size_hint_y=None, height=dp(88))
+        self.read_btn = BigButton(text="Read it!", size=(dp(260), dp(88)),
                                   size_hint=(None, None),
                                   bg_color=list(config.PALETTE["sun"]),
                                   on_tap=lambda *_: self._read_along())
@@ -69,8 +69,12 @@ class Stage5Screen(BaseScreen):
             return
         self.sentence.set_words(self._target.data.get("words", self._target.label.split()))
         self._render_choices()
-        self.prompt_lbl.text = "Read, then find the picture!"
-        self.later(self._read_along, 0.4)
+        if session.needs_support(self.STAGE, self._target):
+            self.prompt_lbl.text = "Read, then find the picture!"
+            self.later(self._read_along, 0.4)
+        else:
+            # Support fades as reading grows: the child reads first.
+            self.prompt_lbl.text = "Your turn to read! Then find the picture."
 
     def _read_along(self):
         """Karaoke highlight: speak each word and tint it as it's spoken."""

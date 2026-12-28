@@ -56,7 +56,7 @@ class SmokeApp(ReadingLandApp):
             return
         name = self._steps[self._i]
         try:
-            self.sm.current = name
+            self.go(name)
             print("visited", name)
         except Exception as exc:  # noqa: BLE001
             errors.append((name, repr(exc)))

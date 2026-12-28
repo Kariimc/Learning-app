@@ -53,7 +53,26 @@ class ReadingLandApp(App):
 
         # Start at profile select if any profiles exist, else splash->create.
         self.sm.current = "splash"
+        Window.bind(on_keyboard=self._on_key)
         return self.sm
+
+    def _on_key(self, window, key, *args):
+        """Android back button and Escape go back one screen."""
+        if key != 27:
+            return False
+        from kivy.uix.modalview import ModalView
+        for child in list(window.children):
+            if isinstance(child, ModalView):
+                child.dismiss()
+                return True
+        cur = self.sm.current
+        if cur == "splash":
+            return False
+        if cur == "profiles":
+            self.go("splash")
+        else:
+            self.sm.current_screen.on_back()
+        return True
 
     def on_start(self):
         self.audio.play_music("theme", loop=True, volume=0.25)

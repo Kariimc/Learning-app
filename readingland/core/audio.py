@@ -183,6 +183,13 @@ class AudioManager:
                 self._play_file(p)
                 return
 
+    def play_jingle(self, name: str = "celebrate") -> None:
+        if not self.enabled:
+            return
+        p = os.path.join(self.assets_dir, "audio", "music", name + ".ogg")
+        if config.asset_file_exists(p):
+            self._play_file(p)
+
     def set_enabled(self, enabled: bool) -> None:
         self.enabled = enabled
         if not enabled:

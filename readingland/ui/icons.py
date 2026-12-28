@@ -185,7 +185,7 @@ class IconButton(ButtonBehavior, Widget):
         self._icon = Icon(name=self.icon, color=self.icon_color)
         self.add_widget(self._icon)
         self._recolor()
-        self.bind(pos=self._sync, size=self._sync, bg_color=self._recolor,
+        self.bind(x=self._sync, y=self._sync, size=self._sync, bg_color=self._recolor,
                   icon=lambda *_: setattr(self._icon, "name", self.icon),
                   icon_color=lambda *_: setattr(self._icon, "color", self.icon_color),
                   _bounce=self._update_scale, center=self._update_scale)
@@ -193,7 +193,7 @@ class IconButton(ButtonBehavior, Widget):
 
     def _sync(self, *_):
         side = min(self.width, self.height)
-        x, y = self.center_x - side / 2, self.center_y - side / 2
+        x, y = self.x + (self.width - side) / 2, self.y + (self.height - side) / 2
         self._shadow.pos = (x + side * 0.04, y - dp(3))
         self._shadow.size = (side * 0.92, side * 0.92)
         self._bg.pos = (x, y)
@@ -210,7 +210,7 @@ class IconButton(ButtonBehavior, Widget):
     def _update_scale(self, *_):
         self._gscale.x = self._bounce
         self._gscale.y = self._bounce
-        self._gscale.origin = (self.center_x, self.center_y, 0)
+        self._gscale.origin = (self.x + self.width / 2, self.y + self.height / 2, 0)
 
     def on_press(self):
         a = app()

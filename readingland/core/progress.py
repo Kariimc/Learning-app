@@ -186,6 +186,15 @@ class ProgressTracker:
         )
         return {r["item_id"]: r["mastery"] for r in rows}
 
+    def reset(self, profile_id: int) -> None:
+        """Clear one child's progress, rewards and history."""
+        with self.db.tx() as c:
+            for table in ("progress", "stage_state", "rewards", "events"):
+                c.execute(f"DELETE FROM {table} WHERE profile_id=?", (profile_id,))
+            c.execute("UPDATE stars SET total=0 WHERE profile_id=?", (profile_id,))
+            c.execute("INSERT INTO stage_state(profile_id, stage, unlocked) VALUES (?, 1, 1)",
+                      (profile_id,))
+
     def overall_percent(self, profile_id: int) -> int:
         summaries = self.all_summaries(profile_id)
         total = sum(s.total for s in summaries)

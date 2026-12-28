@@ -23,7 +23,7 @@ class Stage2Screen(MatchingStageScreen):
         return f"Find {item.label}! {item.label} is for {word}."
 
     def tile_glyph(self, item: ContentItem) -> str:
-        return item.label  # uppercase letter
+        return item.label + item.data.get("lower", "")  # uppercase and lowercase
 
     def tile_emoji(self, item: ContentItem) -> str:
         return ""   # the big Fredoka letter is the tile - no emoji hints
@@ -31,7 +31,6 @@ class Stage2Screen(MatchingStageScreen):
     def cue_image(self, item: ContentItem):
         from ..ui.assets import content_icon
         from .base import app
-        session = app().session
-        if not session.adaptive.show_hint(session.pid, self.STAGE):
+        if not app().session.needs_support(self.STAGE, item):
             return None
         return content_icon(item.data.get("word", "").lower())

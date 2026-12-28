@@ -64,6 +64,8 @@ class BaseScreen(Screen):
             wash.bind(pos=lambda w, v: setattr(r, "pos", v),
                       size=lambda w, v: setattr(r, "size", v))
             self.root_layout.add_widget(wash)
+            self.ambient = FloatLayout()
+            self.root_layout.add_widget(self.ambient)
         elif sky.wool_path(1):
             self.sky = sky.ShaderSky(size_hint=(1, 1), pos_hint={"x": 0, "y": 0})
             self.root_layout.add_widget(self.sky)
@@ -83,10 +85,10 @@ class BaseScreen(Screen):
         # Top bar (back + title + stars) sits above content.
         self.topbar = BoxLayout(
             orientation="horizontal", size_hint=(1, None), height=dp(100),
-            pos_hint={"top": 1}, padding=[dp(16), dp(10)], spacing=dp(12),
+            pos_hint={"top": 1}, padding=[dp(16), dp(6)], spacing=dp(12),
         )
         self.back_btn = IconButton(
-            icon="home", size=(dp(80), dp(80)),
+            icon="home", size=(dp(88), dp(88)),
             size_hint=(None, None), bg_color=list(config.PALETTE["cream"]),
             icon_color=list(config.PALETTE["grape"]),
             on_tap=lambda *_: self.on_back(),
@@ -141,15 +143,21 @@ class BaseScreen(Screen):
         if self.show_topbar and getattr(app(), "session", None) and app().session.profile:
             self.star_counter.count = app().session.stars()
         if self.sky is not None:
-            self.sky.start()
             self._drift_clouds(0)
-            self._cloud_ev = Clock.schedule_interval(self._drift_clouds, 1 / 30.0)
+            if not particles.calm():
+                self.sky.start()
+                self._cloud_ev = Clock.schedule_interval(self._drift_clouds, 1 / 30.0)
+        elif self._bg_source and not particles.calm():
+            self._bubble_ev = Clock.schedule_interval(
+                lambda dt: particles.rising_bubbles(self.ambient, 3), 6)
 
     def on_pre_leave(self, *args):
         self.cancel_later()
-        ev = getattr(self, "_cloud_ev", None)
-        if ev:
-            ev.cancel()
+        for name in ("_cloud_ev", "_bubble_ev"):
+            ev = getattr(self, name, None)
+            if ev:
+                ev.cancel()
+                setattr(self, name, None)
         if self.sky is not None:
             self.sky.stop()
         a = app()
@@ -170,6 +178,23 @@ class BaseScreen(Screen):
 
     def celebrate(self, big=True):
         particles.celebrate(self.effects, big=big)
+        if big:
+            app().audio.play_jingle()
+            self._milo()
+
+    def _milo(self):
+        """Milo Monkey pops in for every big win."""
+        if getattr(self, "GUIDE", None) == "milo_monkey" or self.name == "rewards":
+            return
+        milo = Mascot(char=app().content.character("milo_monkey"), cloud=True,
+                      size_hint=(0.16, 0.26), pos_hint={"right": 1.2, "y": 0.08})
+        self.effects.add_widget(milo)
+        anim = (Animation(pos_hint={"right": 0.98, "y": 0.08}, d=0.35, t="out_back")
+                + Animation(pos_hint={"right": 0.98, "y": 0.08}, d=1.2)
+                + Animation(pos_hint={"right": 1.2, "y": 0.08}, d=0.3))
+        anim.bind(on_complete=lambda *_: self.effects.remove_widget(milo))
+        anim.start(milo)
+        milo.react("celebrate")
 
     def narrate(self, text, key=None):
         a = app()
@@ -184,6 +209,13 @@ class BaseScreen(Screen):
         self.mascot = Mascot(char=char, cloud=True, size_hint=(0.17, 0.36),
                              pos_hint={"center_x": 0.11, "y": 0.2})
         self.content.add_widget(self.mascot)
+        if on_replay:
+            def poke(w, touch):
+                if w.collide_point(*touch.pos):
+                    on_replay()
+                    return True
+                return False
+            self.mascot.bind(on_touch_down=poke)
 
         self.stage = BoxLayout(orientation="vertical", size_hint=(0.76, None),
                                pos_hint={"right": 0.98, "y": 0}, spacing=dp(12),
@@ -192,13 +224,13 @@ class BaseScreen(Screen):
         self.stage.height = self.height - dp(100)
         self.content.add_widget(self.stage)
 
-        head = BoxLayout(size_hint_y=None, height=dp(84), spacing=dp(12))
+        head = BoxLayout(size_hint_y=None, height=dp(88), spacing=dp(12))
         self.prompt = Bubble(prompt, font_size=dp(32))
         self.prompt_lbl = self.prompt.label
         head.add_widget(self.prompt)
         if on_replay:
             self.replay = IconButton(icon="speaker", on_tap=lambda *_: on_replay(),
-                                     size_hint=(None, None), size=(dp(84), dp(84)),
+                                     size_hint=(None, None), size=(dp(88), dp(88)),
                                      bg_color=list(config.PALETTE["sun"]),
                                      icon_color=list(config.PALETTE["ink"]))
             head.add_widget(self.replay)

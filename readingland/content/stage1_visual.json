@@ -83,6 +83,14 @@
    "category": "object",
    "color": "#2E9BD6",
    "emoji": ""
+  },
+  {
+   "id": "rabbit",
+   "label": "Rabbit",
+   "narration": "This is a rabbit. Hop hop!",
+   "category": "animal",
+   "color": "#FF8FB1",
+   "emoji": ""
   }
  ]
 }

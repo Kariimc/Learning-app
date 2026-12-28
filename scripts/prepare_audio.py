@@ -24,6 +24,8 @@ CLIPS = {
     "goat": ("letter_g", 1.98, 2.66),
     "hat": ("letter_h", 1.88, 2.32),
     "word_i": ("letter_i", 0.0, 0.56),
+    "rabbit": ("letter_r", 2.64, 3.35),
+    "hello": ("greet_home", 0.05, 1.30),
     "sound_a": ("letter_a", 1.28, 1.88),
     "sound_c": ("letter_c", 1.02, 1.36),
     "sound_d": ("letter_d", 0.92, 1.50),
@@ -72,6 +74,16 @@ def voice_clips():
         a = load(os.path.join(VOICE, src + ".mp3"))[int(s * SR):int(e * SR)]
         pad = np.zeros(int(SR * 0.04), np.float32)
         write(os.path.join(VOICE, key + ".mp3"), np.concatenate([pad, fade(a), pad]), 0.8)
+
+
+def level_voice():
+    """Lift the quiet voice clips so every word is easy to hear."""
+    import glob
+    for path in glob.glob(os.path.join(VOICE, "*.mp3")):
+        a = load(path)
+        peak = np.abs(a).max()
+        if peak < 0.6:
+            write(path, a, 0.8)
 
 
 def note(freq, dur, decay=6.0, bright=0.25):
@@ -152,5 +164,6 @@ def music():
 
 if __name__ == "__main__":
     voice_clips()
+    level_voice()
     sfx()
     music()

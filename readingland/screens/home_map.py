@@ -28,7 +28,7 @@ class HomeMapScreen(BaseScreen):
     def build(self):
         self.back_btn.icon = "switch"
 
-        self.rewards_btn = BigButton(text="Treasures", size=(dp(210), dp(72)),
+        self.rewards_btn = BigButton(text="Treasures", size=(dp(230), dp(88)),
                                      size_hint=(None, None), font_size=dp(28),
                                      pos_hint={"x": 0.015, "y": 0.03},
                                      bg_color=list(config.PALETTE["sun"]),
@@ -101,7 +101,8 @@ class HomeMapScreen(BaseScreen):
             self._island_ev = Clock.schedule_interval(self._float, 1 / 30.0)
 
     def _float(self, dt):
-        self._t = getattr(self, "_t", 0.0) + dt
+        from ..ui.particles import calm
+        self._t = getattr(self, "_t", 0.0) + (0 if calm() else dt)
         size = min(self.width * 0.13, self.height * 0.2)
         for isl in self.islands:
             isl.wpx = size * getattr(isl, "scale", 1.0)

@@ -82,9 +82,14 @@ class LearningSession:
     def build_choices(self, stage: int, target: ContentItem) -> List[ContentItem]:
         """Target + adaptive number of distractors, shuffled."""
         n = self.adaptive.num_choices(self.pid, stage)
-        distractors = self.adaptive.distractors(
-            target, self.content.items(stage), n - 1
-        )
+        pool = self.content.items(stage)
+        group = target.data.get("category") or target.data.get("kind")
+        if group and n > 2:
+            # Harder rounds mix in look-alike options from the same group.
+            same = [it for it in pool if (it.data.get("category") or it.data.get("kind")) == group]
+            if len(same) >= n:
+                pool = same
+        distractors = self.adaptive.distractors(target, pool, n - 1)
         choices = [target, *distractors]
         self.rng.shuffle(choices)
         return choices
@@ -134,6 +139,21 @@ class LearningSession:
     # ------------------------------------------------------------------ #
     # Convenience for screens
     # ------------------------------------------------------------------ #
+    def needs_support(self, stage: int, item: Optional[ContentItem] = None) -> bool:
+        """Whether to keep extra narration and hints on for this child."""
+        if item is not None:
+            m = self.progress.item_mastery(self.pid, stage).get(item.id, 0)
+            if m >= config.MASTERY_THRESHOLD:
+                return False
+        return self.adaptive.show_hint(self.pid, stage)
+
+    def setting(self, key: str, default=None):
+        return self.profile.settings.get(key, default) if self.profile else default
+
+    def set_setting(self, key: str, value) -> None:
+        self.profiles.update_settings(self.pid, **{key: value})
+        self.profile = self.profiles.get(self.pid)
+
     def stage_summary(self, stage: int):
         return self.progress.stage_summary(self.pid, stage)
 

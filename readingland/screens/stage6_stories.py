@@ -245,7 +245,11 @@ class Stage6Screen(BaseScreen):
         self.page_text.text = f"Page {self._page + 1} of {len(pages)}"
         self.next_btn.icon = "check" if self._page == len(pages) - 1 else "next"
         self.text_box.set_words(page.get("words", page.get("text", "").split()))
-        self.later(self._read_page, 0.35)
+        session = app().session
+        if session.needs_support(self.STAGE, self._book):
+            self.later(self._read_page, 0.35)
+        else:
+            self.page_text.text += " - your turn to read!"
 
     def _read_page(self):
         if self._pages() and not self._finished:
@@ -256,6 +260,7 @@ class Stage6Screen(BaseScreen):
         inter = self._pages()[self._page].get("interactive") or {}
         says = inter.get("tap_says", "")
         app().audio.play_sfx("pop")
+        (Animation(opacity=0.6, d=0.1) + Animation(opacity=1, d=0.2)).start(toy)
         particles.star_pop(self.effects, toy.center, count=6)
         self.toy_lbl.text = says
         Animation.cancel_all(self.toy_says)
@@ -264,6 +269,8 @@ class Stage6Screen(BaseScreen):
         audio = app().audio
         if says and all(audio.word_path(w) for w in says.split()):
             audio.narrate(says)
+        elif inter.get("icon") and audio.word_path(inter["icon"]):
+            audio.narrate(inter["icon"])
         self.reader_mascot.react()
 
     def _turn(self, direction: int):

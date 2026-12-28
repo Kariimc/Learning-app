@@ -59,3 +59,23 @@ def test_switching_child_logs_the_previous_session(session):
     session.set_profile(other.id)
     rows = session.db.query_all("SELECT * FROM events WHERE profile_id=? AND kind='session'", (first,))
     assert len(rows) == 1
+
+
+def test_parent_settings_and_reset(session):
+    item = session.content.items(1)[0]
+    for _ in range(3):
+        session.answer(1, item, True)
+    session.set_setting("daily_goal", 3)
+    assert session.daily_goal()["complete"]
+    session.progress.reset(session.pid)
+    assert session.stars() == 0
+    assert session.stage_summary(1).mastered == 0
+    assert session.progress.is_unlocked(session.pid, 1)
+
+
+def test_support_fades_once_mastered(session):
+    item = session.content.items(5)[0]
+    assert session.needs_support(5, item)
+    for _ in range(config.MASTERY_THRESHOLD):
+        session.answer(5, item, True)
+    assert not session.needs_support(5, item)

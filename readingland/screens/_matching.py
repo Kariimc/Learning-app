@@ -119,6 +119,7 @@ class MatchingStageScreen(BaseScreen):
 
     def _speak_target(self):
         if self._target and not self._locked:
+            self.prompt_lbl.text = self.prompt_text(self._target)
             self.mascot.say(self.prompt_text(self._target),
                             key=self.narration_key(self._target))
 
@@ -132,17 +133,18 @@ class MatchingStageScreen(BaseScreen):
             self.cancel_later()
             outcome = app().session.answer(self.STAGE, self._target, True)
             self.mascot.say(outcome.encouragement, key=outcome.encouragement_key)
+            self.prompt_lbl.text = outcome.encouragement
             self.feedback(outcome, tile, self.STAGE)
             self.later(self._next_round, 2.2 if outcome.celebrate else 1.6)
         else:
             tile.flash(config.PALETTE["coral"])
             app().audio.play_sfx("wrong")
             app().session.answer(self.STAGE, self._target, False)
+            self.prompt_lbl.text = NAV_LINES["retry_listen"]
             self.mascot.say(NAV_LINES["retry_listen"], key="retry_listen", kind="encourage")
             self.cancel_later()
             self.later(self._speak_target, 2.6)
-            session = app().session
-            if session.adaptive.show_hint(session.pid, self.STAGE):
+            if app().session.needs_support(self.STAGE, self._target):
                 for t in self.choice_row.children:
                     if t.item.id == self._target.id:
                         self.later(t.wiggle, 3.2)

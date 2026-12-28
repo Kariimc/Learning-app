@@ -114,35 +114,35 @@
    "icon": "hat"
   },
   {
-   "id": "s_apple",
-   "label": "The apple is happy.",
+   "id": "s_rabbit_jump",
+   "label": "The rabbit can jump.",
    "words": [
     "The",
-    "apple",
-    "is",
-    "happy",
-    "."
-   ],
-   "emoji": "",
-   "color": "#FF6B6B",
-   "narration": "The apple is happy.",
-   "icon": "apple"
-  },
-  {
-   "id": "s_egg",
-   "label": "Look! The egg can jump.",
-   "words": [
-    "Look",
-    "!",
-    "The",
-    "egg",
+    "rabbit",
     "can",
     "jump",
     "."
    ],
    "emoji": "",
+   "color": "#FF8FB1",
+   "narration": "The rabbit can jump.",
+   "icon": "rabbit"
+  },
+  {
+   "id": "s_egg",
+   "label": "Look! I see the egg.",
+   "words": [
+    "Look",
+    "!",
+    "I",
+    "see",
+    "the",
+    "egg",
+    "."
+   ],
+   "emoji": "",
    "color": "#FFD23F",
-   "narration": "Look! The egg can jump.",
+   "narration": "Look! I see the egg.",
    "icon": "egg"
   }
  ]

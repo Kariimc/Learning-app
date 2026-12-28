@@ -23,6 +23,14 @@ _CONFETTI_COLORS = [
 ]
 
 
+def calm() -> bool:
+    """True when a grown-up has turned on reduced motion for this child."""
+    from kivy.app import App
+    a = App.get_running_app()
+    s = getattr(a, "session", None)
+    return bool(s and s.setting("reduce_motion", False))
+
+
 class _Particle(Widget):
     def __init__(self, color, kind="rect", size=dp(16), **kwargs):
         super().__init__(size_hint=(None, None), size=(size, size), **kwargs)
@@ -32,7 +40,7 @@ class _Particle(Widget):
                 self._g = RoundedRectangle(pos=self.pos, size=self.size, radius=[dp(3)])
             else:
                 self._g = Ellipse(pos=self.pos, size=self.size)
-        self.bind(pos=self._sync, size=self._sync)
+        self.bind(x=self._sync, y=self._sync, size=self._sync)
 
     def _sync(self, *_):
         self._g.pos = self.pos
@@ -60,7 +68,7 @@ def burst_confetti(parent, count: int = 36, origin=None):
 
 
 def rising_bubbles(parent, count: int = 14):
-    if parent is None:
+    if parent is None or calm():
         return
     for _ in range(count):
         size = dp(random.randint(18, 44))
@@ -119,6 +127,9 @@ def star_pop(parent, center, count: int = 8):
 
 def celebrate(parent, big: bool = True):
     """One-call celebration combo used after correct answers / milestones."""
+    if calm():
+        burst_confetti(parent, count=10)
+        return
     burst_confetti(parent, count=44 if big else 20)
     if big:
         float_balloons(parent, count=5)

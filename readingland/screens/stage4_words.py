@@ -15,9 +15,12 @@ class Stage4Screen(MatchingStageScreen):
     bg_image_key = "words"
 
     def prompt_text(self, item: ContentItem) -> str:
-        if item.data.get("kind") == "sight":
+        if self.cue_image(item):
+            return "Which word matches the picture?"
+        from .base import app
+        if not app().audio.enabled:
             return f"Find the word \"{item.label}\"."
-        return f"Which word says \"{item.label}\"?"
+        return "Listen and find the word!"
 
     def narration_key(self, item: ContentItem) -> str:
         return item.label.lower()   # every word has a real Mabel recording
@@ -30,5 +33,7 @@ class Stage4Screen(MatchingStageScreen):
 
     def cue_image(self, item: ContentItem):
         from ..ui.assets import character_image, content_icon
+        if item.data.get("kind") == "sight":
+            return None
         icon = item.data.get("icon") or item.id
         return content_icon(icon) or character_image(icon)

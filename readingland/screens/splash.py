@@ -54,7 +54,7 @@ class SplashScreen(BaseScreen):
     def on_pre_enter(self, *args):
         super().on_pre_enter(*args)
         self.mascot.idle()
-        self.later(self.mascot.react, 0.4)
+        self.later(lambda: self.mascot.say("Hello, my dear!", key="hello", kind="happy"), 0.4)
         Animation.cancel_all(self.tap_lbl)
         pulse = (Animation(_bounce=1.06, d=0.7, t="in_out_sine")
                  + Animation(_bounce=1.0, d=0.7, t="in_out_sine"))

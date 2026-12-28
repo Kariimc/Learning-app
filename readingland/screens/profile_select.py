@@ -100,7 +100,8 @@ class ProfileSelectScreen(BaseScreen):
         super().on_pre_leave(*args)
 
     def _float(self, dt):
-        self._t = getattr(self, "_t", 0.0) + dt
+        from ..ui.particles import calm
+        self._t = getattr(self, "_t", 0.0) + (0 if calm() else dt)
         n = len(self.clouds)
         per = n if n <= 4 else (n + 1) // 2
         size = min(self.width / (per + 1) * 0.62, self.height * (0.3 if n <= 4 else 0.18))

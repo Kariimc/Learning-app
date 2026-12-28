@@ -101,6 +101,14 @@
    "narration": "apple"
   },
   {
+   "id": "rabbit",
+   "label": "rabbit",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FF8FB1",
+   "narration": "rabbit"
+  },
+  {
    "id": "run",
    "label": "run",
    "kind": "verb",

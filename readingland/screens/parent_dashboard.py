@@ -149,8 +149,9 @@ class ParentDashboardScreen(BaseScreen):
                                          caption=note, which=(i % 2) + 1,
                                          caption_color=list(config.PALETTE["ink"]),
                                          dim=not s["unlocked"], size_hint=(1, None),
-                                         height=dp(260),
-                                         label_size=dp(26)))
+                                         height=dp(280), label_size=dp(26),
+                                         progress=s["percent"] / 100 if s["unlocked"] else None,
+                                         progress_color=config.STAGE_COLORS[s["stage"]]))
         return grid
 
     def _activity_lines(self, report):
@@ -184,17 +185,111 @@ class ParentDashboardScreen(BaseScreen):
         return f"{where}: {label} ({mark})"
 
     def _settings_row(self):
-        audio_on = app().audio.enabled
-        row = BoxLayout(size_hint=(0.7, None), pos_hint={"center_x": 0.5},
-                        height=theme.touch_size(), spacing=dp(16))
-        row.add_widget(BigButton(text=f"Sound: {'On' if audio_on else 'Off'}",
-                                 size_hint=(0.5, 1), bg_color=list(config.PALETTE["mint"]),
-                                 on_tap=lambda *_: self._toggle_audio()))
-        row.add_widget(BigButton(text="Switch child", size_hint=(0.5, 1),
-                                 bg_color=list(config.PALETTE["sky"]),
-                                 on_tap=lambda *_: app().go("profiles")))
-        return row
+        a = app()
+        session = a.session
+        audio_on = a.audio.enabled
+        calm = session.setting("reduce_motion", False)
+        goal = session.rewards.daily_goal_size(session.pid)
+        grid = GridLayout(cols=2, size_hint=(0.8, None), pos_hint={"center_x": 0.5},
+                          spacing=dp(14))
+        grid.bind(minimum_height=grid.setter("height"))
+        buttons = [
+            (f"Sound: {'On' if audio_on else 'Off'}", "mint", self._toggle_audio),
+            ("Switch child", "sky", lambda: a.go("profiles")),
+            (f"Calm motion: {'On' if calm else 'Off'}", "mint", self._toggle_calm),
+            (f"Daily goal: {goal}", "sun", self._next_goal),
+            ("Rename child", "sky", self._rename),
+            ("Reset progress", "coral", lambda: self._confirm(
+                f"Reset all progress for {session.profile.name}?", self._reset)),
+            ("Remove child", "coral", lambda: self._confirm(
+                f"Remove {session.profile.name} and all their progress?", self._remove)),
+        ]
+        for text, col, fn in buttons:
+            grid.add_widget(BigButton(text=text, size_hint=(1, None), height=theme.touch_size(),
+                                      font_size=dp(28), bg_color=list(config.PALETTE[col]),
+                                      on_tap=lambda _b, fn=fn: fn()))
+        return grid
 
     def _toggle_audio(self):
         app().set_sound(not app().audio.enabled)
         self.refresh()
+
+    def _toggle_calm(self):
+        s = app().session
+        calm = not s.setting("reduce_motion", False)
+        s.set_setting("reduce_motion", calm)
+        ev = getattr(self, "_cloud_ev", None)
+        if ev:
+            ev.cancel()
+            self._cloud_ev = None
+        if self.sky is not None:
+            if calm:
+                self.sky.stop()
+            else:
+                from kivy.clock import Clock
+                self.sky.start()
+                self._cloud_ev = Clock.schedule_interval(self._drift_clouds, 1 / 30.0)
+        self.refresh()
+
+    def _next_goal(self):
+        s = app().session
+        sizes = [3, 5, 10, 15]
+        cur = s.rewards.daily_goal_size(s.pid)
+        nxt = sizes[(sizes.index(cur) + 1) % len(sizes)] if cur in sizes else sizes[1]
+        s.set_setting("daily_goal", nxt)
+        self.refresh()
+
+    def _dialog(self, title, body, ok_text, on_ok):
+        modal = ModalView(size_hint=(0.6, 0.5), auto_dismiss=True, background_color=(0, 0, 0, 0))
+        card = RoundedCard(orientation="vertical", padding=dp(20), spacing=dp(14))
+        card.add_widget(text_label(title, dp(30)))
+        if body is not None:
+            card.add_widget(body)
+        row = BoxLayout(size_hint_y=None, height=theme.touch_size(), spacing=dp(14))
+        row.add_widget(BigButton(text="Cancel", size_hint=(1, 1), font_size=dp(28),
+                                 bg_color=list(config.PALETTE["sky"]),
+                                 on_tap=lambda *_: modal.dismiss()))
+
+        def ok(*_):
+            modal.dismiss()
+            on_ok()
+        row.add_widget(BigButton(text=ok_text, size_hint=(1, 1), font_size=dp(28),
+                                 bg_color=list(config.PALETTE["mint"]), on_tap=ok))
+        card.add_widget(row)
+        modal.add_widget(card)
+        modal.open()
+        return modal
+
+    def _confirm(self, text, fn):
+        self._dialog(text, None, "Yes", fn)
+
+    def _rename(self):
+        from kivy.uix.textinput import TextInput
+        s = app().session
+        field = TextInput(multiline=False, font_size=dp(32), font_name=theme.font(),
+                          size_hint_y=None, height=dp(64), padding=dp(10),
+                          write_tab=False)
+        field._refresh_line_options()
+        field.text = s.profile.name
+
+        def save():
+            s.profiles.rename(s.pid, field.text)
+            s.profile = s.profiles.get(s.pid)
+            self.refresh()
+        self._dialog("Child's name", field, "Save", save)
+        # Kivy can draw the first frame of a TextInput at its default size.
+        self.later(field._refresh_line_options, 0.1)
+
+    def _reset(self):
+        s = app().session
+        s.progress.reset(s.pid)
+        self.star_counter.count = 0
+        self.refresh()
+
+    def _remove(self):
+        s = app().session
+        pid = s.pid
+        s.profile = None
+        s._session_start = None
+        s.profiles.delete(pid)
+        app().go("profiles")

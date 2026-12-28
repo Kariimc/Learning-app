@@ -26,7 +26,7 @@ class RewardsRoomScreen(BaseScreen):
                              pos_hint={"center_x": 0.115, "y": 0.45})
         self.content.add_widget(self.mascot)
 
-        self.chest_btn = BigButton(text="Open Daily Chest", height=dp(84),
+        self.chest_btn = BigButton(text="Open Daily Chest", height=dp(88),
                                    size_hint=(0.2, None), font_size=dp(24),
                                    pos_hint={"center_x": 0.115, "y": 0.2},
                                    bg_color=list(config.PALETTE["coral"]),

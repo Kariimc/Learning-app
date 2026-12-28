@@ -65,6 +65,9 @@ class Stage3Screen(BaseScreen):
         self._build_choices()
         self.prompt_lbl.text = "Tap each sound, then find the picture!"
         self.later(self._phoneme_tiles[0].wiggle, 0.6)
+        if session.needs_support(self.STAGE, self._target):
+            first = self._target.data.get("phonemes", [self._target.label[0]])[0]
+            self.later(lambda: self.mascot.say(first, key=f"sound_{first[0]}"), 0.4)
 
     def _replay(self):
         if self._target and not self._locked:
@@ -105,7 +108,10 @@ class Stage3Screen(BaseScreen):
 
     def _blend(self):
         # Slide tiles together and announce the whole word.
+        rhymes = self._target.data.get("rhymes", [])
         self.prompt_lbl.text = f"{self._target.label}! Now find the picture."
+        if rhymes:
+            self.prompt_lbl.text = f"{self._target.label}! Like {', '.join(rhymes[:2])}. Find the picture."
         self.mascot.say(self._target.label, key=self._target.id, kind="happy")
         Animation(spacing=[0, 0], d=0.35, t="out_back").start(self.phoneme_row)
         for tile in self.choice_row.children:

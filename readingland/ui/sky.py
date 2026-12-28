@@ -233,7 +233,8 @@ class Perched(ButtonBehavior, Widget):
             self.bar.center = (cx, self.lbl.y - dp(8))
             bottom = self.bar.y
         if self.badge is not None:
-            self.badge.center = (cx + self.wpx * 0.38, cy - h * 0.22)
+            b = self.badge
+            b.pos = (cx + self.wpx * 0.38 - b.width / 2, cy - h * 0.22 - b.height / 2)
         top = cy + h / 2 if self.img is not None else self.wool.top
         bottom = min(bottom, self.wool.y)
         self.size = (ww, top - bottom)
@@ -252,7 +253,7 @@ class Standing(ButtonBehavior, Widget):
 
     def __init__(self, art=None, label="", caption="", which=1, dim=False,
                  on_tap=None, label_color=None, caption_color=None,
-                 label_size=None, **kw):
+                 label_size=None, progress=None, progress_color=None, **kw):
         super().__init__(**kw)
         from ..ui import theme
         self._on_tap = on_tap
@@ -276,6 +277,12 @@ class Standing(ButtonBehavior, Widget):
                          color=caption_color or ink, size_hint=(None, None),
                          halign="center", valign="middle")
         self.add_widget(self.cap)
+        self.bar = None
+        if progress is not None:
+            from .widgets import ChunkyProgressBar
+            self.bar = ChunkyProgressBar(size_hint=(None, None), value=progress,
+                                         bar_color=list(progress_color or config.PALETTE["mint"]))
+            self.add_widget(self.bar)
         if dim:
             self.wool.opacity = 0.6
             self.lbl.opacity = 0.7
@@ -304,6 +311,10 @@ class Standing(ButtonBehavior, Widget):
         ratio = self.wool.texture.height / self.wool.texture.width
         line = dp(30)
         y = self.y
+        if self.bar is not None:
+            self.bar.size = (w * 0.6, dp(16))
+            self.bar.pos = (cx - self.bar.width / 2, y)
+            y += dp(20)
         if has_cap:
             self.cap.font_size = dp(19)
             self.cap.size = (w, line * 1.5)

@@ -366,6 +366,13 @@ class Mascot(FloatLayout):
         img.center = (self.center_x, self.y + self.height * 0.1)
 
     def idle(self):
+        from .particles import calm
+        if calm():
+            if self._idle is not None:
+                self._idle.cancel(self)
+                self._idle = None
+                self.squash = 1.0
+            return
         if self._idle is not None:
             return
         self._idle = (Animation(squash=1.025, d=1.2, t="in_out_sine")
@@ -375,7 +382,19 @@ class Mascot(FloatLayout):
 
     def react(self, kind: str = "happy"):
         Animation.cancel_all(self, "hop", "tilt")
-        if kind == "encourage":
+        if kind == "happy" and self.char_id == "benny_bear":
+            anim = (Animation(tilt=-5, d=0.08) + Animation(tilt=5, d=0.08)
+                    + Animation(tilt=-5, d=0.08) + Animation(tilt=0, d=0.08))
+        elif kind == "happy" and self.char_id == "penny_penguin":
+            anim = (Animation(tilt=12, hop=dp(14), d=0.16, t="out_quad")
+                    + Animation(tilt=-8, d=0.14) + Animation(tilt=0, hop=0, d=0.16, t="out_bounce"))
+        elif kind == "talk" and self.char_id == "ollie_owl":
+            anim = Animation(tilt=7, d=0.25, t="in_out_sine") + Animation(tilt=0, d=0.3, t="in_out_sine")
+        elif kind == "celebrate" and self.char_id == "milo_monkey":
+            anim = (Animation(hop=dp(50), tilt=15, d=0.2, t="out_quad")
+                    + Animation(hop=0, tilt=-15, d=0.2) + Animation(hop=dp(30), tilt=10, d=0.15)
+                    + Animation(hop=0, tilt=0, d=0.2, t="out_bounce"))
+        elif kind == "encourage":
             anim = (Animation(tilt=6, d=0.15) + Animation(tilt=-6, d=0.2)
                     + Animation(tilt=0, d=0.15))
         elif kind == "celebrate":
@@ -517,7 +536,7 @@ class ChunkyProgressBar(Widget):
             self._fill = RoundedRectangle(radius=[dp(14)])
             Color(1, 1, 1, 0.35)
             self._shine = RoundedRectangle(radius=[dp(4)])
-        self.bind(pos=self._sync, size=self._sync, value=self._sync, bar_color=self._recolor)
+        self.bind(x=self._sync, y=self._sync, size=self._sync, value=self._sync, bar_color=self._recolor)
 
     def _recolor(self, *_):
         self._fill_c.rgba = self.bar_color
