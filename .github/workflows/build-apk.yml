@@ -51,18 +51,6 @@ jobs:
       - name: Check the bundled assets
         run: python -c "from readingland.ui.assets import verify_assets; verify_assets()"
 
-      - name: Install Android build tools
-        # Buildozer picks the newest build-tools release, which can be a
-        # preview that sdkmanager cannot install.
-        run: |
-          SDK="$HOME/.buildozer/android/platform/android-sdk"
-          if [ ! -d "$SDK/build-tools" ]; then
-            mkdir -p "$SDK"
-            curl -sSLo /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip
-            unzip -q /tmp/cmdtools.zip -d "$SDK"
-            (yes || true) | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;34.0.0" > /dev/null
-          fi
-
       - name: Report bundled assets
         # Visibility into what actually ends up inside the APK. The emoji font is
         # committed to the repo (guaranteed); the AI art/audio is downloaded and
@@ -98,7 +86,7 @@ jobs:
         # buildozer downloads + manages its own SDK/NDK. android.accept_sdk_license
         # in buildozer.spec auto-accepts the license prompts so the build runs
         # unattended.
-        run: buildozer -v android debug
+        run: scripts/build_apk.sh debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

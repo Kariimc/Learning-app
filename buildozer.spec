@@ -9,7 +9,6 @@ package.domain = org.readingland
 
 source.dir = .
 source.include_exts = py,json,png,jpg,jpeg,ogg,wav,mp3,ttf,otf,atlas
-source.include_patterns = readingland/content/*.json, assets/*
 # Raw source art and dev tooling stay out of the package.
 source.exclude_dirs = tests, bin, docs, prototypes, scripts, screenshots, assets/source-art, Learning App-assets
 
