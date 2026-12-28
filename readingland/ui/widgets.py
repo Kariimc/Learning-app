@@ -633,7 +633,7 @@ class WordLine(RoundedCard):
                  + Animation(font_size=self._font, d=0.25)).start(lbl)
                 audio.narrate(w, key=None)
                 self._events.append(Clock.schedule_once(
-                    lambda _dt: setattr(lbl, "color", config.PALETTE["ink"]), dur))
+                    lambda _dt: setattr(lbl, "color", config.PALETTE["ink"]), dur * 0.9))
             self._events.append(Clock.schedule_once(step, delay))
             delay += dur
         if on_done:

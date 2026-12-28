@@ -142,7 +142,7 @@ class Stage6Screen(BaseScreen):
         side.add_widget(self.page_lbl)
         self.text_box = WordLine(highlight=config.PALETTE["grape"], max_font=dp(64))
         side.add_widget(self.text_box)
-        self.reader_mascot = Mascot(char=char, cloud=True, size_hint=(0.5, 0.9),
+        self.reader_mascot = Mascot(char=char, cloud=True, size_hint=(0.5, 0.8),
                                     pos_hint={"center_x": 0.5})
         side.add_widget(self.reader_mascot)
 

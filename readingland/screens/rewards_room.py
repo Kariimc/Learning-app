@@ -22,13 +22,13 @@ class RewardsRoomScreen(BaseScreen):
 
     def build(self):
         char = app().content.character("milo_monkey") if app() else {"id": "milo_monkey"}
-        self.mascot = Mascot(char=char, cloud=True, size_hint=(0.18, 0.3),
+        self.mascot = Mascot(char=char, cloud=True, size_hint=(0.17, 0.28),
                              pos_hint={"center_x": 0.115, "y": 0.45})
         self.content.add_widget(self.mascot)
 
-        self.chest_btn = BigButton(text="Open Daily Chest", size=(dp(230), dp(84)),
-                                   size_hint=(None, None), font_size=dp(26),
-                                   pos_hint={"center_x": 0.11, "y": 0.2},
+        self.chest_btn = BigButton(text="Open Daily Chest", height=dp(84),
+                                   size_hint=(0.2, None), font_size=dp(24),
+                                   pos_hint={"center_x": 0.115, "y": 0.2},
                                    bg_color=list(config.PALETTE["coral"]),
                                    on_tap=lambda *_: self._claim_chest())
         self.content.add_widget(self.chest_btn)
