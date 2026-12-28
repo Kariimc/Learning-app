@@ -46,6 +46,47 @@
     "fog"
    ],
    "narration": "duh, oh, guh. dog!"
+  },
+  {
+   "id": "hat",
+   "label": "hat",
+   "phonemes": [
+    "h",
+    "a",
+    "t"
+   ],
+   "sounds": [
+    "huh",
+    "ah",
+    "tuh"
+   ],
+   "emoji": "",
+   "color": "#9B5DE5",
+   "rhymes": [
+    "cat",
+    "bat",
+    "mat"
+   ],
+   "narration": "huh, ah, tuh. hat!"
+  },
+  {
+   "id": "egg",
+   "label": "egg",
+   "phonemes": [
+    "e",
+    "gg"
+   ],
+   "sounds": [
+    "eh",
+    "guh"
+   ],
+   "emoji": "",
+   "color": "#FFD23F",
+   "rhymes": [
+    "leg",
+    "beg"
+   ],
+   "narration": "eh, guh. egg!"
   }
  ]
 }

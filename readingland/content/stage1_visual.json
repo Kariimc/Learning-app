@@ -51,6 +51,38 @@
    "category": "shape",
    "color": "#FFD93D",
    "emoji": ""
+  },
+  {
+   "id": "goat",
+   "label": "Goat",
+   "narration": "This is a goat.",
+   "category": "animal",
+   "color": "#7AC74F",
+   "emoji": ""
+  },
+  {
+   "id": "apple",
+   "label": "Apple",
+   "narration": "This is an apple.",
+   "category": "object",
+   "color": "#FF6B6B",
+   "emoji": ""
+  },
+  {
+   "id": "egg",
+   "label": "Egg",
+   "narration": "This is an egg.",
+   "category": "object",
+   "color": "#9B5DE5",
+   "emoji": ""
+  },
+  {
+   "id": "hat",
+   "label": "Hat",
+   "narration": "This is a hat.",
+   "category": "object",
+   "color": "#2E9BD6",
+   "emoji": ""
   }
  ]
 }

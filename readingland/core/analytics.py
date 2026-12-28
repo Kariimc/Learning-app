@@ -113,7 +113,7 @@ class Analytics:
         out = []
         for r in rows:
             out.append({
-                "when": datetime.fromtimestamp(r["ts"], tz=timezone.utc).strftime("%b %d %H:%M"),
+                "when": datetime.fromtimestamp(r["ts"]).strftime("%b %d, %I:%M %p"),
                 "kind": r["kind"],
                 "stage": r["stage"],
                 "item": r["item_id"],

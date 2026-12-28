@@ -54,6 +54,7 @@ class LearningSession:
     # Profile lifecycle
     # ------------------------------------------------------------------ #
     def set_profile(self, profile_id: int) -> Optional[Profile]:
+        self.end_session()
         self.profile = self.profiles.get(profile_id)
         if self.profile:
             self.profiles.touch(profile_id)
@@ -88,9 +89,10 @@ class LearningSession:
         self.rng.shuffle(choices)
         return choices
 
-    def answer(self, stage: int, item: ContentItem, correct: bool) -> TurnOutcome:
+    def answer(self, stage: int, item: ContentItem, correct: bool,
+               steps: int = 1) -> TurnOutcome:
         """Record one answer and return everything needed for feedback."""
-        result = self.progress.record_answer(self.pid, stage, item.id, correct)
+        result = self.progress.record_answer(self.pid, stage, item.id, correct, steps)
         st = self.adaptive.register_result(self.pid, stage, correct)
         new_rewards: List[RewardGrant] = []
         if correct:
@@ -119,11 +121,15 @@ class LearningSession:
         # Map some content to themed stickers, else rotate the catalogue.
         from .rewards import STICKERS
         themed = {"apple": "happy_apple", "cat": "brave_cat", "dog": "good_dog"}
+        owned = set(self.rewards.owned(self.pid, "sticker"))
         key = item.label.lower()
-        if key in themed:
+        if key in themed and themed[key] not in owned:
             return themed[key]
-        ids = list(STICKERS.keys())
-        return ids[hash(item.id) % len(ids)]
+        # Hand out a sticker the child does not have yet.
+        for sid in STICKERS:
+            if sid not in owned:
+                return sid
+        return next(iter(STICKERS))
 
     # ------------------------------------------------------------------ #
     # Convenience for screens

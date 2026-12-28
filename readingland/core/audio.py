@@ -33,7 +33,12 @@ class AudioManager:
         self.spoken_log: List[str] = []   # what was narrated (for tests/captions)
         self._tts = None
         self._sound_cache = {}
-        self._init_tts()
+        self._voice = None
+        self._voice_events = []
+        self._music = None
+        self._music_args = None
+        if getattr(config, "ALLOW_TTS_FALLBACK", False):
+            self._init_tts()
 
     # ------------------------------------------------------------------ #
     def _init_tts(self) -> None:
@@ -85,9 +90,10 @@ class AudioManager:
         self.spoken_log.append(text)
         if not self.enabled:
             return
+        self.stop_voice()
         path = self.voice_path(key) if key else None
         if config.PREFER_RECORDED_AUDIO and path:
-            self._play_file(path)
+            self._play_voice(path)
             return
         if self.narrate_words(text):
             return
@@ -107,14 +113,47 @@ class AudioManager:
             return False
         paths = []
         for w in words:
-            p = self.voice_path(w)
-            if not p and len(w) == 1:
-                p = self.voice_path(f"letter_{w}")
+            p = self.word_path(w)
             if not p:
                 return False
             paths.append(p)
         self._play_files_seq(paths)
         return True
+
+    def word_path(self, word: str) -> Optional[str]:
+        """Recording for one spoken word."""
+        import re
+        w = re.sub(r"[^a-z']", "", word.lower())
+        if not w:
+            return None
+        p = self.voice_path(w) or self.voice_path(f"word_{w}")
+        if not p and len(w) == 1:
+            p = self.voice_path(f"letter_{w}")
+        return p
+
+    def clip_length(self, path: Optional[str], default: float = 0.6) -> float:
+        """Seconds of speech in a clip, used to pace read-alongs."""
+        if not path or not self.enabled:
+            return default
+        snd = self._load(path)
+        length = getattr(snd, "length", 0) if snd else 0
+        return length if length and length > 0 else default
+
+    def stop_voice(self) -> None:
+        """Silence the current narration so two lines never talk over each other."""
+        for ev in self._voice_events:
+            ev.cancel()
+        self._voice_events = []
+        if self._voice is not None:
+            try:
+                self._voice.stop()
+            except Exception:
+                pass
+            self._voice = None
+
+    def _play_voice(self, path: str) -> None:
+        self._play_file(path)
+        self._voice = self._sound_cache.get(path)
 
     def _play_files_seq(self, paths, gap: float = 0.12) -> None:
         """Play recorded clips back to back."""
@@ -128,7 +167,8 @@ class AudioManager:
             return
         delay = 0.0
         for p in paths:
-            Clock.schedule_once(lambda dt, p=p: self._play_file(p), delay)
+            self._voice_events.append(
+                Clock.schedule_once(lambda dt, p=p: self._play_voice(p), delay))
             snd = self._load(p)
             delay += (snd.length if snd and snd.length and snd.length > 0
                       else 0.6) + gap
@@ -143,7 +183,17 @@ class AudioManager:
                 self._play_file(p)
                 return
 
+    def set_enabled(self, enabled: bool) -> None:
+        self.enabled = enabled
+        if not enabled:
+            self.stop_voice()
+            if self._music is not None:
+                self._music.stop()
+        elif self._music_args:
+            self.play_music(*self._music_args)
+
     def play_music(self, name: str, loop: bool = True, volume: float = 0.4) -> None:
+        self._music_args = (name, loop, volume)
         if not self.enabled:
             return
         for ext in (".ogg", ".mp3"):
@@ -154,6 +204,7 @@ class AudioManager:
                     snd.loop = loop
                     snd.volume = volume
                     snd.play()
+                    self._music = snd
                 return
 
     # ------------------------------------------------------------------ #

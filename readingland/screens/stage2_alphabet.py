@@ -18,13 +18,20 @@ class Stage2Screen(MatchingStageScreen):
         return f"letter_{item.id.lower()}"
 
     def prompt_text(self, item: ContentItem) -> str:
-        sound = item.data.get("sound", "")
         word = item.data.get("word", "")
         # "Find the letter A. A is for Apple. Ah!"
-        return f"Find {item.label}!  {item.label} is for {word}."
+        return f"Find {item.label}! {item.label} is for {word}."
 
     def tile_glyph(self, item: ContentItem) -> str:
         return item.label  # uppercase letter
 
     def tile_emoji(self, item: ContentItem) -> str:
         return ""   # the big Fredoka letter is the tile - no emoji hints
+
+    def cue_image(self, item: ContentItem):
+        from ..ui.assets import content_icon
+        from .base import app
+        session = app().session
+        if not session.adaptive.show_hint(session.pid, self.STAGE):
+            return None
+        return content_icon(item.data.get("word", "").lower())

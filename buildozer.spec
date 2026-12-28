@@ -10,6 +10,8 @@ package.domain = org.readingland
 source.dir = .
 source.include_exts = py,json,png,jpg,jpeg,ogg,wav,mp3,ttf,otf,atlas
 source.include_patterns = readingland/content/*.json, assets/*
+# Raw source art and dev tooling stay out of the package.
+source.exclude_dirs = tests, bin, docs, prototypes, scripts, screenshots, assets/source-art, Learning App-assets
 
 version = 1.0.0
 
@@ -32,10 +34,9 @@ android.accept_sdk_license = True
 # No internet permission requested - the app is fully offline by design.
 android.permissions =
 
-# Splash / icon. Run `python scripts/fetch_assets.py` first to download
-# app_icon.png, then uncomment to bake the icon into the APK.
-# icon.filename = assets/images/ui/app_icon.png
-# presplash.filename = assets/images/ui/presplash.png
+# Splash / icon.
+icon.filename = assets/images/ui/app_icon.png
+presplash.filename = assets/images/ui/presplash.png
 
 [buildozer]
 log_level = 2

@@ -33,8 +33,8 @@ Mistakes are **never** punished — a wrong tap just gently asks them to try aga
 ## Quick start (desktop)
 
 ```bash
+git lfs install && git lfs pull   # the art and voice files live in Git LFS
 pip install -r requirements.txt
-python scripts/fetch_assets.py   # optional: pull the AI-generated character art
 python main.py
 ```
 
@@ -42,7 +42,7 @@ Run the headless self-test (builds the real app, visits every screen, captures
 screenshots — needs a display or `xvfb`):
 
 ```bash
-xvfb-run -s "-screen 0 1280x900x24" python scripts/smoke_run.py
+xvfb-run -s "-screen 0 1280x800x24" python scripts/smoke_run.py
 ```
 
 Run the unit tests (pure-Python engine, no display needed):
@@ -69,7 +69,7 @@ readingland/
 │   ├── analytics.py   Parent-dashboard reporting
 │   ├── audio.py       Recorded narration + TTS fallback
 │   └── session.py     LearningSession facade (UI talks to this)
-├── ui/          Reusable Kivy widgets, particles, placeholder assets
+├── ui/          Reusable Kivy widgets, particles, sky and asset lookups
 ├── screens/     One Screen per view (splash, map, 6 stages, letter-tracing,
 │                rewards, parent)
 └── content/     JSON curriculum packs — add content without touching code
@@ -83,13 +83,13 @@ code**. New letters/words/stories/characters are added by editing JSON.
 
 ---
 
-## Placeholder art vs. production art
+## Art and sound
 
-This repository runs **today** using *programmatic placeholder assets*: emoji +
-drawn shapes + big type, generated at runtime so there are no missing-file
-crashes. Production replaces these with the cohesive cartoon art and recorded
-voice-overs specified in the asset docs — **without layout changes**, because the
-theme (palette + type scale) is fixed.
+The app ships its plush art and the recorded Mabel voice pack in `assets/`.
+`scripts/prepare_art.py` trims and sizes that art and derives the felt surfaces
+from it; `scripts/prepare_audio.py` cuts extra word and sound clips from the
+letter recordings and builds the sound effects and theme tune. Every picture
+and spoken word in the curriculum is backed by one of these files.
 
 > Asset specs: [`docs/06_asset_list.md`](docs/06_asset_list.md) ·
 > [`assets/README.md`](assets/README.md)

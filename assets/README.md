@@ -1,27 +1,25 @@
 # Assets
 
-ReadingLand runs with **programmatic placeholders** (emoji + drawn shapes + big
-type) so there are no missing-file crashes. Drop production art/audio here using
-the conventions below and it's picked up automatically — **no code changes**.
-
-## ⬇️ Fetch the generated production assets
-Mascot portraits, the app icon, land backgrounds, storybook illustrations and
-the warm **Mabel "fairy godmother" voice pack** were produced with AI models and
-are hosted on a CDN. Pull them all in with one command:
+ReadingLand ships its production art and audio here, stored in Git LFS:
 
 ```bash
-python scripts/fetch_assets.py        # add --force to re-download everything
+git lfs install && git lfs pull
 ```
 
-This populates:
 - `images/characters/<id>/portrait.png` — mascots (`Mascot` widget)
-- `images/ui/app_icon.png` — app icon
 - `images/backgrounds/bg_<land>.png` — per-land painted backgrounds (`BaseScreen`)
+- `images/lands/land_<land>.png` — cut-out lands on the map
+- `images/sky/wool_*.png` — felted clouds
+- `images/cards/icon_<name>.png` — plush picture cutouts
 - `images/cards/story_<book>_p<n>.png` — storybook page illustrations (Stage 6)
-- `audio/voice/mabel/<key>.{mp3}` — recorded narrator lines (`core/audio.py`)
+- `images/ui/` — app icon, presplash, felt cards, pills and round buttons
+- `images/effects/balloon.png` — celebration balloon
+- `audio/voice/mabel/<key>.mp3` — recorded narrator lines (`core/audio.py`)
+- `audio/sfx/`, `audio/music/` — sound effects and the theme tune
+- `source-art/` — raw originals, kept out of the packaged app
 
-Every file is optional: `readingland/ui/assets.py` / `core/audio.py` look them up
-and fall back to programmatic placeholders + warm TTS, so the app runs either way.
+`scripts/prepare_art.py` and `scripts/prepare_audio.py` rebuild the derived
+files from the originals.
 
 Full bill of materials & specs: [`../docs/06_asset_list.md`](../docs/06_asset_list.md).
 Audio specifics: [`../docs/08_audio_requirements.md`](../docs/08_audio_requirements.md).

@@ -13,11 +13,9 @@ from kivy.animation import Animation
 from kivy.clock import Clock
 from kivy.graphics import Color, Ellipse, RoundedRectangle
 from kivy.metrics import dp
-from kivy.uix.label import Label
 from kivy.uix.widget import Widget
 
 from .. import config
-from . import theme
 
 _CONFETTI_COLORS = [
     config.PALETTE["coral"], config.PALETTE["sun"], config.PALETTE["mint"],
@@ -75,37 +73,46 @@ def rising_bubbles(parent, count: int = 14):
         anim.start(p)
 
 
+def _sprite(path, size, color=(1, 1, 1, 1)):
+    from kivy.uix.image import Image as KivyImage
+    return KivyImage(source=path, fit_mode="contain", mipmap=True, color=color,
+                     size_hint=(None, None), size=(size, size))
+
+
 def float_balloons(parent, count: int = 6):
     if parent is None:
         return
+    from .assets import effect_image
+    path = effect_image("balloon")
     for _ in range(count):
-        emoji = Label(text="🎈", font_size=dp(random.randint(40, 70)),
-                      size_hint=(None, None), size=(dp(70), dp(70)),
-                      font_name=theme.EMOJI_FONT_NAME if theme.register_fonts() else "Roboto")
-        emoji.center = (random.uniform(parent.x, parent.right), parent.y)
-        parent.add_widget(emoji)
-        anim = Animation(center_y=parent.top + dp(80),
-                         d=random.uniform(2.5, 4.5), t="out_sine")
-        anim.bind(on_complete=lambda a, w=emoji: parent.remove_widget(w))
-        anim.start(emoji)
+        size = dp(random.randint(80, 120))
+        b = _sprite(path, size, random.choice(_CONFETTI_COLORS))
+        b.center = (random.uniform(parent.x + size, parent.right - size), parent.y - size)
+        parent.add_widget(b)
+        anim = Animation(center_y=parent.top + size,
+                         center_x=b.center_x + random.uniform(-dp(60), dp(60)),
+                         d=random.uniform(2.5, 4.0), t="out_sine")
+        anim.bind(on_complete=lambda a, w=b: parent.remove_widget(w))
+        anim.start(b)
 
 
-def star_pop(parent, center, count: int = 10):
+def star_pop(parent, center, count: int = 8):
     if parent is None:
         return
-    for _ in range(count):
-        star = Label(text="⭐", font_size=dp(random.randint(20, 38)),
-                     size_hint=(None, None), size=(dp(40), dp(40)),
-                     font_name=theme.EMOJI_FONT_NAME if theme.register_fonts() else "Roboto")
+    import math
+    from .assets import content_icon
+    path = content_icon("star")
+    for i in range(count):
+        size = dp(random.randint(30, 48))
+        star = _sprite(path, size)
         star.center = center
         parent.add_widget(star)
-        ang = random.uniform(0, 6.28)
-        dist = random.uniform(dp(60), dp(160))
-        import math
+        ang = 2 * math.pi * i / count + random.uniform(-0.2, 0.2)
+        dist = random.uniform(dp(90), dp(170))
         anim = Animation(center_x=center[0] + dist * math.cos(ang),
                          center_y=center[1] + dist * math.sin(ang),
-                         opacity=0.0, font_size=dp(12),
-                         d=random.uniform(0.7, 1.2), t="out_quad")
+                         opacity=0.0, size=(dp(12), dp(12)),
+                         d=random.uniform(0.7, 1.1), t="out_quad")
         anim.bind(on_complete=lambda a, w=star: parent.remove_widget(w))
         anim.start(star)
 

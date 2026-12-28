@@ -1,0 +1,61 @@
+"""The finished build: every activity has its art, voice and sound."""
+import os
+
+from readingland import config
+from readingland.core.audio import AudioManager
+from readingland.ui import assets
+
+
+def test_every_sfx_and_music_track_ships():
+    for name in ("tap", "pop", "correct", "wrong", "chest", "page", "locked",
+                 "sticker", "badge", "levelup"):
+        assert config.asset_file_exists(os.path.join(config.ASSETS_DIR, "audio", "sfx", name + ".wav")), name
+    for name in ("theme", "celebrate"):
+        assert config.asset_file_exists(os.path.join(config.ASSETS_DIR, "audio", "music", name + ".ogg")), name
+
+
+def test_stage_one_and_phonics_have_voice(content):
+    am = AudioManager(enabled=False)
+    for it in content.items(1):
+        assert am.word_path(it.label), it.id
+    for it in content.items(3):
+        assert am.word_path(it.label), it.id
+        for ph in it.data["phonemes"]:
+            assert am.voice_path(f"sound_{ph[0]}"), ph
+    for it in content.items(4):
+        assert am.word_path(it.label), it.id
+        icon = it.data.get("icon")
+        if icon:
+            assert assets.content_icon(icon) or assets.character_image(icon), icon
+
+
+def test_story_pages_have_art_and_a_tappable_object(content):
+    for book in content.items(6):
+        for n, page in enumerate(book.data["pages"]):
+            assert assets.card_image(f"{book.id}_p{n}")
+            icon = page["interactive"]["icon"]
+            assert assets.content_icon(icon) or assets.ui_image(icon), icon
+
+
+def test_finishing_a_book_masters_it(session):
+    book = session.content.items(6)[0]
+    out = session.answer(6, book, True, steps=config.MASTERY_THRESHOLD)
+    assert out.result.mastered_now
+    assert "story_reader" in [g.reward_id for g in out.new_rewards]
+
+
+def test_daily_chest_gives_a_sticker(session):
+    item = session.content.item(2, "A")
+    for _ in range(config.DAILY_GOAL_ACTIVITIES):
+        session.answer(2, item, False)
+    grant = session.rewards.claim_daily_chest(session.pid)
+    assert grant.kind == "sticker"
+    assert session.rewards.claim_daily_chest(session.pid) is None
+
+
+def test_switching_child_logs_the_previous_session(session):
+    first = session.pid
+    other = session.profiles.create("Sibling")
+    session.set_profile(other.id)
+    rows = session.db.query_all("SELECT * FROM events WHERE profile_id=? AND kind='session'", (first,))
+    assert len(rows) == 1

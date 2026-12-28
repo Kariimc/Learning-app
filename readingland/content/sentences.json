@@ -65,6 +65,85 @@
    "color": "#9B5DE5",
    "narration": "Look! I see a star.",
    "icon": "star"
+  },
+  {
+   "id": "s_cat_run",
+   "label": "The cat can run.",
+   "words": [
+    "The",
+    "cat",
+    "can",
+    "run",
+    "."
+   ],
+   "emoji": "",
+   "color": "#FF9F1C",
+   "narration": "The cat can run.",
+   "icon": "cat"
+  },
+  {
+   "id": "s_goat_jump",
+   "label": "The goat can jump.",
+   "words": [
+    "The",
+    "goat",
+    "can",
+    "jump",
+    "."
+   ],
+   "emoji": "",
+   "color": "#7AC74F",
+   "narration": "The goat can jump.",
+   "icon": "goat"
+  },
+  {
+   "id": "s_see_hat",
+   "label": "Look! I see a hat.",
+   "words": [
+    "Look",
+    "!",
+    "I",
+    "see",
+    "a",
+    "hat",
+    "."
+   ],
+   "emoji": "",
+   "color": "#9B5DE5",
+   "narration": "Look! I see a hat.",
+   "icon": "hat"
+  },
+  {
+   "id": "s_apple",
+   "label": "The apple is happy.",
+   "words": [
+    "The",
+    "apple",
+    "is",
+    "happy",
+    "."
+   ],
+   "emoji": "",
+   "color": "#FF6B6B",
+   "narration": "The apple is happy.",
+   "icon": "apple"
+  },
+  {
+   "id": "s_egg",
+   "label": "Look! The egg can jump.",
+   "words": [
+    "Look",
+    "!",
+    "The",
+    "egg",
+    "can",
+    "jump",
+    "."
+   ],
+   "emoji": "",
+   "color": "#FFD23F",
+   "narration": "Look! The egg can jump.",
+   "icon": "egg"
   }
  ]
 }

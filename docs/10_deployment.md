@@ -68,7 +68,7 @@ ship inside the app for offline use.
 - [ ] Real device pass: tap targets comfortable, audio plays, no jank at 60fps.
 - [ ] Replace placeholder art/audio per [`docs/06`](06_asset_list.md) (optional
       for internal builds; required for store).
-- [ ] App icon + splash set in `buildozer.spec`.
+- [x] App icon + splash set in `buildozer.spec`.
 - [ ] Kids-category compliance (no ads, no IAP, no external links, no data
       collection) — already true by design.
 

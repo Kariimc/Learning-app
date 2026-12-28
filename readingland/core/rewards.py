@@ -31,16 +31,20 @@ STICKERS: Dict[str, dict] = {
     "race_car": {"name": "Race Car", "emoji": "", "icon": "car"},
     "golden_egg": {"name": "Golden Egg", "emoji": "", "icon": "egg"},
     "silly_goat": {"name": "Silly Goat", "emoji": "", "icon": "goat"},
+    "happy_fish": {"name": "Happy Fish", "emoji": "", "icon": "fish"},
+    "singing_bird": {"name": "Singing Bird", "emoji": "", "icon": "bird"},
+    "bouncy_ball": {"name": "Bouncy Ball", "emoji": "", "icon": "ball"},
+    "dapper_hat": {"name": "Dapper Hat", "emoji": "", "icon": "hat"},
 }
 
 BADGES: Dict[str, dict] = {
-    "first_steps": {"name": "First Steps", "desc": "Finished your first activity", "emoji": "", "icon": "btn_mint"},
-    "letter_explorer": {"name": "Letter Explorer", "desc": "Mastered 5 letters", "emoji": "", "icon": "btn_gold"},
-    "sound_smith": {"name": "Sound Smith", "desc": "Blended your first word", "emoji": "", "icon": "btn_coral"},
-    "word_wizard": {"name": "Word Wizard", "desc": "Read 10 words", "emoji": "", "icon": "btn_mint"},
-    "sentence_star": {"name": "Sentence Star", "desc": "Read your first sentence", "emoji": "", "icon": "btn_gold"},
-    "story_reader": {"name": "Story Reader", "desc": "Finished a storybook", "emoji": "", "icon": "btn_coral"},
-    "streak_3": {"name": "On Fire", "desc": "3 days in a row", "emoji": "", "icon": "btn_gold"},
+    "first_steps": {"name": "First Steps", "desc": "Finished your first activity", "emoji": "", "icon": "land_visual"},
+    "letter_explorer": {"name": "Letter Explorer", "desc": "Mastered 5 letters", "emoji": "", "icon": "land_alphabet"},
+    "sound_smith": {"name": "Sound Smith", "desc": "Blended your first word", "emoji": "", "icon": "land_phonics"},
+    "word_wizard": {"name": "Word Wizard", "desc": "Read 10 words", "emoji": "", "icon": "land_words"},
+    "sentence_star": {"name": "Sentence Star", "desc": "Read your first sentence", "emoji": "", "icon": "land_sentences"},
+    "story_reader": {"name": "Story Reader", "desc": "Finished a storybook", "emoji": "", "icon": "land_stories"},
+    "streak_3": {"name": "On Fire", "desc": "3 days in a row", "emoji": "", "icon": "icon_trace"},
 }
 
 # Characters the child can unlock and "collect".
@@ -92,7 +96,7 @@ class RewardSystem:
         return self._grant(profile_id, "badge", badge_id, info["name"], info["emoji"])
 
     def unlock_character(self, profile_id: int, char_id: str) -> RewardGrant:
-        return self._grant(profile_id, "character", char_id, char_id.replace("_", " ").title(), "🎭")
+        return self._grant(profile_id, "character", char_id, char_id.replace("_", " ").title(), "")
 
     # ------------------------------------------------------------------ #
     # Collections (for the sticker book / rewards room)
@@ -156,9 +160,13 @@ class RewardSystem:
         prog = self.daily_goal_progress(profile_id)
         if not prog["complete"] or prog["chest_claimed"]:
             return None
-        grant = self._grant(profile_id, "chest", prog["chest_id"], "Daily Chest", "🎁")
+        grant = self._grant(profile_id, "chest", prog["chest_id"], "Daily Chest", "")
         # A chest reliably contains a sticker.
         self.progress._add_stars(profile_id, 5)
+        owned = set(self.owned(profile_id, "sticker"))
+        for sid in STICKERS:
+            if sid not in owned:
+                return self.grant_sticker(profile_id, sid)
         return grant
 
     # ------------------------------------------------------------------ #
@@ -190,6 +198,10 @@ class RewardSystem:
             maybe_badge("sentence_star")
         if summaries.get(6) and summaries[6].mastered >= 1:
             maybe_badge("story_reader")
+
+        from .analytics import Analytics
+        if Analytics(self.db, self.progress.content, self.progress)._active_days_streak(profile_id) >= 3:
+            maybe_badge("streak_3")
 
         # Character unlocks tied to stage unlock.
         unlock_map = {2: "milo_monkey", 3: "benny_bear", 4: "penny_penguin", 6: "ollie_owl"}

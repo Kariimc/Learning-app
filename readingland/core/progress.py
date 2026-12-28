@@ -55,7 +55,8 @@ class ProgressTracker:
     # Recording answers
     # ------------------------------------------------------------------ #
     def record_answer(
-        self, profile_id: int, stage: int, item_id: str, correct: bool
+        self, profile_id: int, stage: int, item_id: str, correct: bool,
+        steps: int = 1,
     ) -> AnswerResult:
         row = self.db.query_one(
             "SELECT mastery, attempts, correct FROM progress "
@@ -67,7 +68,7 @@ class ProgressTracker:
 
         new_mastery = prev_mastery
         if correct and prev_mastery < config.MASTERY_THRESHOLD:
-            new_mastery = prev_mastery + 1
+            new_mastery = min(config.MASTERY_THRESHOLD, prev_mastery + steps)
         mastered_now = (
             new_mastery >= config.MASTERY_THRESHOLD
             and prev_mastery < config.MASTERY_THRESHOLD

@@ -69,12 +69,45 @@
    "narration": "bird"
   },
   {
+   "id": "hat",
+   "label": "hat",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#2E9BD6",
+   "narration": "hat"
+  },
+  {
+   "id": "goat",
+   "label": "goat",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#7AC74F",
+   "narration": "goat"
+  },
+  {
+   "id": "egg",
+   "label": "egg",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#9B5DE5",
+   "narration": "egg"
+  },
+  {
+   "id": "apple",
+   "label": "apple",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FF6B6B",
+   "narration": "apple"
+  },
+  {
    "id": "run",
    "label": "run",
    "kind": "verb",
    "emoji": "",
    "color": "#FF6B6B",
-   "narration": "run"
+   "narration": "run",
+   "icon": "dog"
   },
   {
    "id": "jump",
@@ -82,7 +115,8 @@
    "kind": "verb",
    "emoji": "",
    "color": "#9B5DE5",
-   "narration": "jump"
+   "narration": "jump",
+   "icon": "goat"
   },
   {
    "id": "fly",
@@ -90,7 +124,8 @@
    "kind": "verb",
    "emoji": "",
    "color": "#5DC1F0",
-   "narration": "fly"
+   "narration": "fly",
+   "icon": "bird"
   },
   {
    "id": "look",
@@ -98,7 +133,8 @@
    "kind": "verb",
    "emoji": "",
    "color": "#FF9F1C",
-   "narration": "look"
+   "narration": "look",
+   "icon": "reading_rabbit"
   },
   {
    "id": "play",
@@ -106,7 +142,8 @@
    "kind": "verb",
    "emoji": "",
    "color": "#3DDC97",
-   "narration": "play"
+   "narration": "play",
+   "icon": "ball"
   },
   {
    "id": "the",
@@ -162,7 +199,8 @@
    "kind": "sight",
    "emoji": "",
    "color": "#FF9F1C",
-   "narration": "happy"
+   "narration": "happy",
+   "icon": "heart"
   }
  ]
 }

@@ -27,3 +27,8 @@ class Stage4Screen(MatchingStageScreen):
 
     def tile_emoji(self, item: ContentItem) -> str:
         return ""
+
+    def cue_image(self, item: ContentItem):
+        from ..ui.assets import character_image, content_icon
+        icon = item.data.get("icon") or item.id
+        return content_icon(icon) or character_image(icon)
