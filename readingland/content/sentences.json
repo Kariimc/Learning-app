@@ -144,6 +144,69 @@
    "color": "#FFD23F",
    "narration": "Look! I see the egg.",
    "icon": "egg"
+  },
+  {
+   "id": "s_pig_big",
+   "label": "The pig is big.",
+   "words": ["The", "pig", "is", "big", "."],
+   "emoji": "",
+   "color": "#FF8FB1",
+   "narration": "The pig is big.",
+   "icon": "pig"
+  },
+  {
+   "id": "s_sun_up",
+   "label": "The sun is up.",
+   "words": ["The", "sun", "is", "up", "."],
+   "emoji": "",
+   "color": "#FFD23F",
+   "narration": "The sun is up.",
+   "icon": "sun"
+  },
+  {
+   "id": "s_red_ball",
+   "label": "I see a red ball.",
+   "words": ["I", "see", "a", "red", "ball", "."],
+   "emoji": "",
+   "color": "#FF6B6B",
+   "narration": "I see a red ball.",
+   "icon": "ball"
+  },
+  {
+   "id": "s_cat_mat",
+   "label": "The cat sat on a mat.",
+   "words": ["The", "cat", "sat", "on", "a", "mat", "."],
+   "emoji": "",
+   "color": "#FF9F1C",
+   "narration": "The cat sat on a mat.",
+   "icon": "mat"
+  },
+  {
+   "id": "s_fox_run",
+   "label": "The fox can run.",
+   "words": ["The", "fox", "can", "run", "."],
+   "emoji": "",
+   "color": "#FF9F1C",
+   "narration": "The fox can run.",
+   "icon": "fox"
+  },
+  {
+   "id": "s_see_moon",
+   "label": "Look! I see the moon.",
+   "words": ["Look", "!", "I", "see", "the", "moon", "."],
+   "emoji": "",
+   "color": "#9B5DE5",
+   "narration": "Look! I see the moon.",
+   "icon": "moon"
+  },
+  {
+   "id": "s_see_kite",
+   "label": "I see a kite.",
+   "words": ["I", "see", "a", "kite", "."],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "I see a kite.",
+   "icon": "kite"
   }
  ]
 }

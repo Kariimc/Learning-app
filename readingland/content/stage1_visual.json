@@ -4,93 +4,32 @@
  "stage": 1,
  "description": "Pre-reading visual recognition: shapes, colors, animals and objects. Fully narrated, no reading required.",
  "items": [
-  {
-   "id": "cat",
-   "label": "Cat",
-   "narration": "This is a cat. The cat says meow!",
-   "category": "animal",
-   "color": "#FF9F1C",
-   "emoji": ""
-  },
-  {
-   "id": "dog",
-   "label": "Dog",
-   "narration": "This is a dog. The dog says woof!",
-   "category": "animal",
-   "color": "#4ECDC4",
-   "emoji": ""
-  },
-  {
-   "id": "fish",
-   "label": "Fish",
-   "narration": "This is a fish. Fish swim in water!",
-   "category": "animal",
-   "color": "#5AA9E6",
-   "emoji": ""
-  },
-  {
-   "id": "bird",
-   "label": "Bird",
-   "narration": "This is a bird. Birds sing tweet tweet!",
-   "category": "animal",
-   "color": "#9B5DE5",
-   "emoji": ""
-  },
-  {
-   "id": "ball",
-   "label": "Ball",
-   "narration": "This is a ball. Let's bounce the ball!",
-   "category": "object",
-   "color": "#FF6B6B",
-   "emoji": ""
-  },
-  {
-   "id": "star",
-   "label": "Star",
-   "narration": "This is a star. Twinkle twinkle!",
-   "category": "shape",
-   "color": "#FFD93D",
-   "emoji": ""
-  },
-  {
-   "id": "goat",
-   "label": "Goat",
-   "narration": "This is a goat.",
-   "category": "animal",
-   "color": "#7AC74F",
-   "emoji": ""
-  },
-  {
-   "id": "apple",
-   "label": "Apple",
-   "narration": "This is an apple.",
-   "category": "object",
-   "color": "#FF6B6B",
-   "emoji": ""
-  },
-  {
-   "id": "egg",
-   "label": "Egg",
-   "narration": "This is an egg.",
-   "category": "object",
-   "color": "#9B5DE5",
-   "emoji": ""
-  },
-  {
-   "id": "hat",
-   "label": "Hat",
-   "narration": "This is a hat.",
-   "category": "object",
-   "color": "#2E9BD6",
-   "emoji": ""
-  },
-  {
-   "id": "rabbit",
-   "label": "Rabbit",
-   "narration": "This is a rabbit. Hop hop!",
-   "category": "animal",
-   "color": "#FF8FB1",
-   "emoji": ""
-  }
+  {"id": "circle", "label": "Circle", "narration": "This is a circle.", "category": "shape", "color": "#FF6B6B", "emoji": ""},
+  {"id": "square", "label": "Square", "narration": "This is a square.", "category": "shape", "color": "#5DC1F0", "emoji": ""},
+  {"id": "triangle", "label": "Triangle", "narration": "This is a triangle.", "category": "shape", "color": "#3DDC97", "emoji": ""},
+  {"id": "star", "label": "Star", "narration": "This is a star. Twinkle twinkle!", "category": "shape", "color": "#FFD93D", "emoji": ""},
+  {"id": "heart", "label": "Heart", "narration": "This is a heart.", "category": "shape", "color": "#FF8FB1", "emoji": ""},
+  {"id": "red", "label": "Red", "narration": "This is red.", "category": "color", "color": "#E23B3B", "emoji": ""},
+  {"id": "blue", "label": "Blue", "narration": "This is blue.", "category": "color", "color": "#5AA9E6", "emoji": ""},
+  {"id": "yellow", "label": "Yellow", "narration": "This is yellow.", "category": "color", "color": "#FFD93D", "emoji": ""},
+  {"id": "green", "label": "Green", "narration": "This is green.", "category": "color", "color": "#7AC74F", "emoji": ""},
+  {"id": "purple", "label": "Purple", "narration": "This is purple.", "category": "color", "color": "#9B5DE5", "emoji": ""},
+  {"id": "cat", "label": "Cat", "narration": "This is a cat. The cat says meow!", "category": "animal", "color": "#FF9F1C", "emoji": ""},
+  {"id": "dog", "label": "Dog", "narration": "This is a dog. The dog says woof!", "category": "animal", "color": "#4ECDC4", "emoji": ""},
+  {"id": "fish", "label": "Fish", "narration": "This is a fish. Fish swim in water!", "category": "animal", "color": "#5AA9E6", "emoji": ""},
+  {"id": "bird", "label": "Bird", "narration": "This is a bird. Birds sing tweet tweet!", "category": "animal", "color": "#9B5DE5", "emoji": ""},
+  {"id": "rabbit", "label": "Rabbit", "narration": "This is a rabbit. Hop hop!", "category": "animal", "color": "#FF8FB1", "emoji": ""},
+  {"id": "cow", "label": "Cow", "narration": "This is a cow.", "category": "animal", "color": "#C8763C", "emoji": ""},
+  {"id": "duck", "label": "Duck", "narration": "This is a duck.", "category": "animal", "color": "#FFD23F", "emoji": ""},
+  {"id": "frog", "label": "Frog", "narration": "This is a frog.", "category": "animal", "color": "#7AC74F", "emoji": ""},
+  {"id": "pig", "label": "Pig", "narration": "This is a pig.", "category": "animal", "color": "#FF8FB1", "emoji": ""},
+  {"id": "goat", "label": "Goat", "narration": "This is a goat.", "category": "animal", "color": "#7AC74F", "emoji": ""},
+  {"id": "ball", "label": "Ball", "narration": "This is a ball. Let's bounce the ball!", "category": "object", "color": "#FF6B6B", "emoji": ""},
+  {"id": "apple", "label": "Apple", "narration": "This is an apple.", "category": "object", "color": "#FF6B6B", "emoji": ""},
+  {"id": "egg", "label": "Egg", "narration": "This is an egg.", "category": "object", "color": "#9B5DE5", "emoji": ""},
+  {"id": "hat", "label": "Hat", "narration": "This is a hat.", "category": "object", "color": "#2E9BD6", "emoji": ""},
+  {"id": "cup", "label": "Cup", "narration": "This is a cup.", "category": "object", "color": "#5DC1F0", "emoji": ""},
+  {"id": "sun", "label": "Sun", "narration": "This is the sun.", "category": "object", "color": "#FFD23F", "emoji": ""},
+  {"id": "tree", "label": "Tree", "narration": "This is a tree.", "category": "object", "color": "#3DDC97", "emoji": ""}
  ]
 }

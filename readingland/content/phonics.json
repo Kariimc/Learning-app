@@ -87,6 +87,16 @@
     "beg"
    ],
    "narration": "eh, guh. egg!"
+  },
+  {
+   "id": "mat",
+   "label": "mat",
+   "phonemes": ["m", "a", "t"],
+   "sounds": ["mmm", "ah", "tuh"],
+   "emoji": "",
+   "color": "#FF8FB1",
+   "rhymes": ["cat", "hat"],
+   "narration": "mmm, ah, tuh. mat!"
   }
  ]
 }
