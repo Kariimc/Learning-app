@@ -18,6 +18,7 @@ def test_stage_one_and_phonics_have_voice(content):
     am = AudioManager(enabled=False)
     for it in content.items(1):
         assert am.word_path(it.label), it.id
+    assert len(content.items(3)) >= 12
     for it in content.items(3):
         assert am.word_path(it.label), it.id
         for ph in it.data["phonemes"]:
@@ -30,11 +31,20 @@ def test_stage_one_and_phonics_have_voice(content):
 
 
 def test_story_pages_have_art_and_a_tappable_object(content):
+    am = AudioManager(enabled=False)
     for book in content.items(6):
         for n, page in enumerate(book.data["pages"]):
             assert assets.card_image(f"{book.id}_p{n}")
             icon = page["interactive"]["icon"]
             assert assets.content_icon(icon) or assets.ui_image(icon), icon
+        check = book.data["check"]
+        assert check["answer"] in check["choices"]
+        for icon in check["choices"]:
+            assert assets.content_icon(icon), icon
+        for word in check["prompt"].split():
+            word = word.strip(".!,").lower()
+            if word:
+                assert am.word_path(word), word
 
 
 def test_finishing_a_book_masters_it(session):

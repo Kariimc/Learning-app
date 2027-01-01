@@ -11,11 +11,82 @@
       "color": "#FF9F1C",
       "narration": "Let's read The Cat Nap.",
       "pages": [
-        {"text": "The cat sat.", "words": ["The", "cat", "sat", "."], "scene": "rug", "interactive": {"icon": "cat", "emoji": "", "tap_says": "Meow!"}},
-        {"text": "The cat is on a mat.", "words": ["The", "cat", "is", "on", "a", "mat", "."], "scene": "mat", "interactive": {"icon": "mat", "emoji": "", "tap_says": "The cat is on a mat."}},
-        {"text": "The cat had a nap.", "words": ["The", "cat", "had", "a", "nap", "."], "scene": "nap", "interactive": {"icon": "cat", "emoji": "", "tap_says": "The cat had a nap."}},
-        {"text": "Good night, cat!", "words": ["Good", "night", ",", "cat", "!"], "scene": "moon", "interactive": {"icon": "moon", "emoji": "", "tap_says": "Good night!"}}
-      ]
+        {
+          "text": "The cat sat.",
+          "words": [
+            "The",
+            "cat",
+            "sat",
+            "."
+          ],
+          "scene": "rug",
+          "interactive": {
+            "icon": "cat",
+            "emoji": "",
+            "tap_says": "Meow!"
+          }
+        },
+        {
+          "text": "The cat is on a mat.",
+          "words": [
+            "The",
+            "cat",
+            "is",
+            "on",
+            "a",
+            "mat",
+            "."
+          ],
+          "scene": "mat",
+          "interactive": {
+            "icon": "mat",
+            "emoji": "",
+            "tap_says": "The cat is on a mat."
+          }
+        },
+        {
+          "text": "The cat had a nap.",
+          "words": [
+            "The",
+            "cat",
+            "had",
+            "a",
+            "nap",
+            "."
+          ],
+          "scene": "nap",
+          "interactive": {
+            "icon": "cat",
+            "emoji": "",
+            "tap_says": "The cat had a nap."
+          }
+        },
+        {
+          "text": "Good night, cat!",
+          "words": [
+            "Good",
+            "night",
+            ",",
+            "cat",
+            "!"
+          ],
+          "scene": "moon",
+          "interactive": {
+            "icon": "moon",
+            "emoji": "",
+            "tap_says": "Good night!"
+          }
+        }
+      ],
+      "check": {
+        "prompt": "The cat sat on a mat.",
+        "answer": "mat",
+        "choices": [
+          "mat",
+          "dog",
+          "sun"
+        ]
+      }
     },
     {
       "id": "story_big_dog",
@@ -24,11 +95,81 @@
       "color": "#C8763C",
       "narration": "Let's read The Big Dog.",
       "pages": [
-        {"text": "I see a big dog.", "words": ["I", "see", "a", "big", "dog", "."], "scene": "park", "interactive": {"icon": "dog", "emoji": "", "tap_says": "Woof!"}},
-        {"text": "The dog can run.", "words": ["The", "dog", "can", "run", "."], "scene": "run", "interactive": {"icon": "dog", "emoji": "", "tap_says": "The dog can run."}},
-        {"text": "The dog can jump.", "words": ["The", "dog", "can", "jump", "."], "scene": "jump", "interactive": {"icon": "dog", "emoji": "", "tap_says": "Up! Jump!"}},
-        {"text": "I love the dog!", "words": ["I", "love", "the", "dog", "!"], "scene": "hug", "interactive": {"icon": "heart", "emoji": "", "tap_says": "What a good dog!"}}
-      ]
+        {
+          "text": "I see a big dog.",
+          "words": [
+            "I",
+            "see",
+            "a",
+            "big",
+            "dog",
+            "."
+          ],
+          "scene": "park",
+          "interactive": {
+            "icon": "dog",
+            "emoji": "",
+            "tap_says": "Woof!"
+          }
+        },
+        {
+          "text": "The dog can run.",
+          "words": [
+            "The",
+            "dog",
+            "can",
+            "run",
+            "."
+          ],
+          "scene": "run",
+          "interactive": {
+            "icon": "dog",
+            "emoji": "",
+            "tap_says": "The dog can run."
+          }
+        },
+        {
+          "text": "The dog can jump.",
+          "words": [
+            "The",
+            "dog",
+            "can",
+            "jump",
+            "."
+          ],
+          "scene": "jump",
+          "interactive": {
+            "icon": "dog",
+            "emoji": "",
+            "tap_says": "Up! Jump!"
+          }
+        },
+        {
+          "text": "I love the dog!",
+          "words": [
+            "I",
+            "love",
+            "the",
+            "dog",
+            "!"
+          ],
+          "scene": "hug",
+          "interactive": {
+            "icon": "heart",
+            "emoji": "",
+            "tap_says": "What a good dog!"
+          }
+        }
+      ],
+      "check": {
+        "prompt": "The dog can jump.",
+        "answer": "dog",
+        "choices": [
+          "dog",
+          "cat",
+          "bird"
+        ]
+      }
     },
     {
       "id": "story_sun_and_bird",
@@ -37,11 +178,79 @@
       "color": "#5DC1F0",
       "narration": "Let's read Sun and Bird.",
       "pages": [
-        {"text": "The sun is up.", "words": ["The", "sun", "is", "up", "."], "scene": "sunrise", "interactive": {"icon": "sun", "emoji": "", "tap_says": "The sun is up."}},
-        {"text": "A bird can fly.", "words": ["A", "bird", "can", "fly", "."], "scene": "sky", "interactive": {"icon": "bird", "emoji": "", "tap_says": "A bird can fly."}},
-        {"text": "The bird sings.", "words": ["The", "bird", "sings", "."], "scene": "tree", "interactive": {"icon": "bird", "emoji": "", "tap_says": "The bird sings."}},
-        {"text": "What a happy day!", "words": ["What", "a", "happy", "day", "!"], "scene": "meadow", "interactive": {"icon": "bird", "emoji": "", "tap_says": "What a happy day!"}}
-      ]
+        {
+          "text": "The sun is up.",
+          "words": [
+            "The",
+            "sun",
+            "is",
+            "up",
+            "."
+          ],
+          "scene": "sunrise",
+          "interactive": {
+            "icon": "sun",
+            "emoji": "",
+            "tap_says": "The sun is up."
+          }
+        },
+        {
+          "text": "A bird can fly.",
+          "words": [
+            "A",
+            "bird",
+            "can",
+            "fly",
+            "."
+          ],
+          "scene": "sky",
+          "interactive": {
+            "icon": "bird",
+            "emoji": "",
+            "tap_says": "A bird can fly."
+          }
+        },
+        {
+          "text": "The bird sings.",
+          "words": [
+            "The",
+            "bird",
+            "sings",
+            "."
+          ],
+          "scene": "tree",
+          "interactive": {
+            "icon": "bird",
+            "emoji": "",
+            "tap_says": "The bird sings."
+          }
+        },
+        {
+          "text": "What a happy day!",
+          "words": [
+            "What",
+            "a",
+            "happy",
+            "day",
+            "!"
+          ],
+          "scene": "meadow",
+          "interactive": {
+            "icon": "bird",
+            "emoji": "",
+            "tap_says": "What a happy day!"
+          }
+        }
+      ],
+      "check": {
+        "prompt": "The bird can fly.",
+        "answer": "bird",
+        "choices": [
+          "bird",
+          "fish",
+          "sun"
+        ]
+      }
     }
   ]
 }

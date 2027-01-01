@@ -2,7 +2,7 @@
  "id": "phonics",
  "title": "Sound Forest",
  "stage": 3,
- "description": "CVC (consonant-vowel-consonant) blending. Each word breaks into phonemes the child taps to blend.",
+ "description": "CVC blending, word building, and beginning sounds. Each word breaks into phonemes the child taps, builds, or matches.",
  "items": [
   {
    "id": "cat",
@@ -21,31 +21,9 @@
    "color": "#FF9F1C",
    "rhymes": [
     "hat",
-    "bat",
     "mat"
    ],
    "narration": "kuh, ah, tuh. cat!"
-  },
-  {
-   "id": "dog",
-   "label": "dog",
-   "phonemes": [
-    "d",
-    "o",
-    "g"
-   ],
-   "sounds": [
-    "duh",
-    "oh",
-    "guh"
-   ],
-   "emoji": "",
-   "color": "#C8763C",
-   "rhymes": [
-    "log",
-    "fog"
-   ],
-   "narration": "duh, oh, guh. dog!"
   },
   {
    "id": "hat",
@@ -64,39 +42,210 @@
    "color": "#9B5DE5",
    "rhymes": [
     "cat",
-    "bat",
     "mat"
    ],
    "narration": "huh, ah, tuh. hat!"
   },
   {
-   "id": "egg",
-   "label": "egg",
+   "id": "mat",
+   "label": "mat",
    "phonemes": [
-    "e",
-    "gg"
+    "m",
+    "a",
+    "t"
    ],
    "sounds": [
+    "mmm",
+    "ah",
+    "tuh"
+   ],
+   "emoji": "",
+   "color": "#FF8FB1",
+   "rhymes": [
+    "cat",
+    "hat"
+   ],
+   "narration": "mmm, ah, tuh. mat!"
+  },
+  {
+   "id": "map",
+   "label": "map",
+   "phonemes": [
+    "m",
+    "a",
+    "p"
+   ],
+   "sounds": [
+    "mmm",
+    "ah",
+    "puh"
+   ],
+   "emoji": "",
+   "color": "#2E9BD6",
+   "rhymes": [
+    "nap"
+   ],
+   "narration": "mmm, ah, puh. map!"
+  },
+  {
+   "id": "jam",
+   "label": "jam",
+   "phonemes": [
+    "j",
+    "a",
+    "m"
+   ],
+   "sounds": [
+    "juh",
+    "ah",
+    "mmm"
+   ],
+   "emoji": "",
+   "color": "#FF6B6B",
+   "rhymes": [
+    "ham"
+   ],
+   "narration": "juh, ah, mmm. jam!"
+  },
+  {
+   "id": "car",
+   "label": "car",
+   "phonemes": [
+    "c",
+    "a",
+    "r"
+   ],
+   "sounds": [
+    "kuh",
+    "ah",
+    "rrr"
+   ],
+   "emoji": "",
+   "color": "#FF6B6B",
+   "rhymes": [
+    "star"
+   ],
+   "narration": "kuh, ah, rrr. car!"
+  },
+  {
+   "id": "bed",
+   "label": "bed",
+   "phonemes": [
+    "b",
+    "e",
+    "d"
+   ],
+   "sounds": [
+    "buh",
     "eh",
+    "duh"
+   ],
+   "emoji": "",
+   "color": "#9B5DE5",
+   "rhymes": [
+    "red"
+   ],
+   "narration": "buh, eh, duh. bed!"
+  },
+  {
+   "id": "net",
+   "label": "net",
+   "phonemes": [
+    "n",
+    "e",
+    "t"
+   ],
+   "sounds": [
+    "nnn",
+    "eh",
+    "tuh"
+   ],
+   "emoji": "",
+   "color": "#7AC74F",
+   "rhymes": [
+    "bed"
+   ],
+   "narration": "nnn, eh, tuh. net!"
+  },
+  {
+   "id": "dog",
+   "label": "dog",
+   "phonemes": [
+    "d",
+    "o",
+    "g"
+   ],
+   "sounds": [
+    "duh",
+    "oh",
     "guh"
+   ],
+   "emoji": "",
+   "color": "#C8763C",
+   "rhymes": [
+    "log"
+   ],
+   "narration": "duh, oh, guh. dog!"
+  },
+  {
+   "id": "sun",
+   "label": "sun",
+   "phonemes": [
+    "s",
+    "u",
+    "n"
+   ],
+   "sounds": [
+    "sss",
+    "uh",
+    "nnn"
    ],
    "emoji": "",
    "color": "#FFD23F",
    "rhymes": [
-    "leg",
-    "beg"
+    "fun"
    ],
-   "narration": "eh, guh. egg!"
+   "narration": "sss, uh, nnn. sun!"
   },
   {
-   "id": "mat",
-   "label": "mat",
-   "phonemes": ["m", "a", "t"],
-   "sounds": ["mmm", "ah", "tuh"],
+   "id": "bus",
+   "label": "bus",
+   "phonemes": [
+    "b",
+    "u",
+    "s"
+   ],
+   "sounds": [
+    "buh",
+    "uh",
+    "sss"
+   ],
    "emoji": "",
-   "color": "#FF8FB1",
-   "rhymes": ["cat", "hat"],
-   "narration": "mmm, ah, tuh. mat!"
+   "color": "#FFD23F",
+   "rhymes": [
+    "us"
+   ],
+   "narration": "buh, uh, sss. bus!"
+  },
+  {
+   "id": "cup",
+   "label": "cup",
+   "phonemes": [
+    "c",
+    "u",
+    "p"
+   ],
+   "sounds": [
+    "kuh",
+    "uh",
+    "puh"
+   ],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "rhymes": [
+    "up"
+   ],
+   "narration": "kuh, uh, puh. cup!"
   }
  ]
 }

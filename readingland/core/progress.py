@@ -135,6 +135,17 @@ class ProgressTracker:
         )
         return bool(row and row["unlocked"])
 
+    def place_through(self, profile_id: int, stage: int) -> int:
+        """Open every land up to ``stage`` so a parent can place a child.
+
+        Later lands the child already earned stay open. Nothing is locked again.
+        """
+        stage = max(1, min(stage, max(config.STAGE_BY_ID)))
+        for sid in range(1, stage + 1):
+            if not self.is_unlocked(profile_id, sid):
+                self._unlock(profile_id, sid)
+        return stage
+
     def _unlock(self, profile_id: int, stage: int) -> None:
         with self.db.tx() as c:
             c.execute(

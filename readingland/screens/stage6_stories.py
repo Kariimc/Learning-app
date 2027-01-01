@@ -24,7 +24,7 @@ from ..core.voice_lines import NAV_LINES
 from ..ui import particles
 from ..ui.assets import card_image, content_icon, ui_image
 from ..ui.icons import IconButton
-from ..ui.widgets import (Mascot, RoundedCard, WordLine, text_label, texture)
+from ..ui.widgets import (GlyphTile, Mascot, RoundedCard, WordLine, text_label, texture)
 from .base import BaseScreen, app
 
 
@@ -166,6 +166,14 @@ class Stage6Screen(BaseScreen):
         side.add_widget(nav)
         self.reader.add_widget(side)
 
+        # Comprehension check after the last page, before the book is mastered.
+        self.check = BoxLayout(orientation="vertical", size_hint=(0.78, 0.72),
+                               pos_hint={"right": 0.97, "center_y": 0.46}, spacing=dp(16))
+        self.check_prompt = text_label("", dp(32), size_hint_y=None, height=dp(70))
+        self.check.add_widget(self.check_prompt)
+        self.check_row = GridLayout(cols=3, spacing=dp(18), size_hint_y=1)
+        self.check.add_widget(self.check_row)
+
     # ------------------------------------------------------------------ #
     def refresh(self):
         if not app() or not app().session.profile:
@@ -175,7 +183,7 @@ class Stage6Screen(BaseScreen):
         self._show_library()
 
     def on_back(self):
-        if self.reader.parent:
+        if self.check.parent or self.reader.parent:
             self._show_library()
         else:
             super().on_back()
@@ -189,6 +197,8 @@ class Stage6Screen(BaseScreen):
         self.text_box.stop()
         if self.reader.parent:
             self.content.remove_widget(self.reader)
+        if self.check.parent:
+            self.content.remove_widget(self.check)
         if not self.library.parent:
             self.content.add_widget(self.library)
         if not self.mascot.parent:
@@ -282,16 +292,54 @@ class Stage6Screen(BaseScreen):
             self._show_library()
             return
         if new_page >= len(pages):
-            self._finish_book()
+            if self._book and self._book.data.get("check") and not self._finished:
+                self._ask_check()
+            else:
+                self._finish_book()
             return
         self._page = new_page
         app().audio.play_sfx("page")
         self._render_page()
 
+    def _ask_check(self):
+        """After the last page, the child matches the story sentence to a picture."""
+        check = self._book.data.get("check") or {}
+        self.cancel_later()
+        self.text_box.stop()
+        if self.reader.parent:
+            self.content.remove_widget(self.reader)
+        if not self.check.parent:
+            self.content.add_widget(self.check)
+        prompt = check.get("prompt", "")
+        self.check_prompt.text = prompt or "Find the picture from the story."
+        self.check_row.clear_widgets()
+        answer = check.get("answer")
+        for icon in check.get("choices", []):
+            tile = GlyphTile(glyph="", emoji="", image=content_icon(icon) or "",
+                             on_tap=self._make_check_handler(icon, answer))
+            tile.bg_color = list(config.PALETTE["cream"])
+            self.check_row.add_widget(tile)
+        if prompt:
+            app().audio.narrate(prompt)
+        self.title_lbl.text = "What happened?"
+
+    def _make_check_handler(self, icon, answer):
+        def handler(tile):
+            if icon == answer:
+                self._finish_book()
+            else:
+                app().audio.play_sfx("wrong")
+                app().session.answer(self.STAGE, self._book, False)
+                self.reader_mascot.say(NAV_LINES["retry_read"], key="retry_read", kind="encourage")
+        return handler
+
     def _finish_book(self):
         self._finished = True
         self.cancel_later()
         self.text_box.stop()
+        if self.check.parent:
+            self.check_prompt.text = "The end!"
+            self.check_row.clear_widgets()
         self.page_text.text = "The end!"
         self.reader_mascot.say(NAV_LINES["finish_book"], key="finish_book", kind="celebrate")
         outcome = app().session.answer(self.STAGE, self._book, True,

@@ -101,6 +101,8 @@ class ParentDashboardScreen(BaseScreen):
         self.column.clear_widgets()
 
         self.column.add_widget(self._heading(f"{report.profile_name}'s progress"))
+        self.column.add_widget(text_label(report.practice_next, dp(26),
+                                          size_hint=(1, None), height=dp(48)))
         self.column.add_widget(self._kpi_clouds(report))
         self.column.add_widget(self._heading("Progress by land"))
         self.column.add_widget(self._land_clouds(report))
@@ -198,6 +200,7 @@ class ParentDashboardScreen(BaseScreen):
             ("Switch child", "sky", lambda: a.go("profiles")),
             (f"Calm motion: {'On' if calm else 'Off'}", "mint", self._toggle_calm),
             (f"Daily goal: {goal}", "sun", self._next_goal),
+            (self._start_label(), "sky", self._next_start),
             ("Rename child", "sky", self._rename),
             ("Reset progress", "coral", lambda: self._confirm(
                 f"Reset all progress for {session.profile.name}?", self._reset)),
@@ -229,6 +232,26 @@ class ParentDashboardScreen(BaseScreen):
                 from kivy.clock import Clock
                 self.sky.start()
                 self._cloud_ev = Clock.schedule_interval(self._drift_clouds, 1 / 30.0)
+        self.refresh()
+
+    def _start_label(self):
+        opened = 1
+        for stage in config.STAGES:
+            if app().session.progress.is_unlocked(app().session.pid, stage["id"]):
+                opened = stage["id"]
+        title = config.STAGE_BY_ID[opened]["title"]
+        return f"Lands open through: {title}"
+
+    def _next_start(self):
+        session = app().session
+        opened = 1
+        for stage in config.STAGES:
+            if session.progress.is_unlocked(session.pid, stage["id"]):
+                opened = stage["id"]
+        nxt = opened + 1 if opened < len(config.STAGES) else opened
+        if nxt != opened:
+            session.progress.place_through(session.pid, nxt)
+            session.rewards.evaluate_milestones(session.pid)
         self.refresh()
 
     def _next_goal(self):

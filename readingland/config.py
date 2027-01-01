@@ -86,7 +86,7 @@ STAGES = [
         "id": 3,
         "key": "phonics",
         "title": "Sound Forest",
-        "subtitle": "Blending sounds into words",
+        "subtitle": "Blend, build, and hear first sounds",
         "age": "4-5",
         "screen": "stage3",
         "content": "phonics.json",
