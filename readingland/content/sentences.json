@@ -148,7 +148,13 @@
   {
    "id": "s_pig_big",
    "label": "The pig is big.",
-   "words": ["The", "pig", "is", "big", "."],
+   "words": [
+    "The",
+    "pig",
+    "is",
+    "big",
+    "."
+   ],
    "emoji": "",
    "color": "#FF8FB1",
    "narration": "The pig is big.",
@@ -157,7 +163,13 @@
   {
    "id": "s_sun_up",
    "label": "The sun is up.",
-   "words": ["The", "sun", "is", "up", "."],
+   "words": [
+    "The",
+    "sun",
+    "is",
+    "up",
+    "."
+   ],
    "emoji": "",
    "color": "#FFD23F",
    "narration": "The sun is up.",
@@ -166,7 +178,14 @@
   {
    "id": "s_red_ball",
    "label": "I see a red ball.",
-   "words": ["I", "see", "a", "red", "ball", "."],
+   "words": [
+    "I",
+    "see",
+    "a",
+    "red",
+    "ball",
+    "."
+   ],
    "emoji": "",
    "color": "#FF6B6B",
    "narration": "I see a red ball.",
@@ -175,7 +194,15 @@
   {
    "id": "s_cat_mat",
    "label": "The cat sat on a mat.",
-   "words": ["The", "cat", "sat", "on", "a", "mat", "."],
+   "words": [
+    "The",
+    "cat",
+    "sat",
+    "on",
+    "a",
+    "mat",
+    "."
+   ],
    "emoji": "",
    "color": "#FF9F1C",
    "narration": "The cat sat on a mat.",
@@ -184,7 +211,13 @@
   {
    "id": "s_fox_run",
    "label": "The fox can run.",
-   "words": ["The", "fox", "can", "run", "."],
+   "words": [
+    "The",
+    "fox",
+    "can",
+    "run",
+    "."
+   ],
    "emoji": "",
    "color": "#FF9F1C",
    "narration": "The fox can run.",
@@ -193,7 +226,15 @@
   {
    "id": "s_see_moon",
    "label": "Look! I see the moon.",
-   "words": ["Look", "!", "I", "see", "the", "moon", "."],
+   "words": [
+    "Look",
+    "!",
+    "I",
+    "see",
+    "the",
+    "moon",
+    "."
+   ],
    "emoji": "",
    "color": "#9B5DE5",
    "narration": "Look! I see the moon.",
@@ -202,11 +243,137 @@
   {
    "id": "s_see_kite",
    "label": "I see a kite.",
-   "words": ["I", "see", "a", "kite", "."],
+   "words": [
+    "I",
+    "see",
+    "a",
+    "kite",
+    "."
+   ],
    "emoji": "",
    "color": "#5DC1F0",
    "narration": "I see a kite.",
    "icon": "kite"
+  },
+  {
+   "id": "s_see_pig",
+   "label": "I see a pig.",
+   "words": [
+    "I",
+    "see",
+    "a",
+    "pig",
+    "."
+   ],
+   "emoji": "",
+   "color": "#FF8FB1",
+   "narration": "I see a pig.",
+   "icon": "pig"
+  },
+  {
+   "id": "s_van_big",
+   "label": "The van is big.",
+   "words": [
+    "The",
+    "van",
+    "is",
+    "big",
+    "."
+   ],
+   "emoji": "",
+   "color": "#3DDC97",
+   "narration": "The van is big.",
+   "icon": "van"
+  },
+  {
+   "id": "s_cup_red",
+   "label": "The cup is red.",
+   "words": [
+    "The",
+    "cup",
+    "is",
+    "red",
+    "."
+   ],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "The cup is red.",
+   "icon": "cup"
+  },
+  {
+   "id": "s_see_car",
+   "label": "I see a car.",
+   "words": [
+    "I",
+    "see",
+    "a",
+    "car",
+    "."
+   ],
+   "emoji": "",
+   "color": "#FF6B6B",
+   "narration": "I see a car.",
+   "icon": "car"
+  },
+  {
+   "id": "s_we_dog",
+   "label": "We see a dog.",
+   "words": [
+    "We",
+    "see",
+    "a",
+    "dog",
+    "."
+   ],
+   "emoji": "",
+   "color": "#C8763C",
+   "narration": "We see a dog.",
+   "icon": "dog"
+  },
+  {
+   "id": "s_she_jump",
+   "label": "She can jump.",
+   "words": [
+    "She",
+    "can",
+    "jump",
+    "."
+   ],
+   "emoji": "",
+   "color": "#FF8FB1",
+   "narration": "She can jump.",
+   "icon": "goat"
+  },
+  {
+   "id": "s_he_run",
+   "label": "He can run.",
+   "words": [
+    "He",
+    "can",
+    "run",
+    "."
+   ],
+   "emoji": "",
+   "color": "#C8763C",
+   "narration": "He can run.",
+   "icon": "dog"
+  },
+  {
+   "id": "s_pig_mat",
+   "label": "The pig sat on a mat.",
+   "words": [
+    "The",
+    "pig",
+    "sat",
+    "on",
+    "a",
+    "mat",
+    "."
+   ],
+   "emoji": "",
+   "color": "#FF8FB1",
+   "narration": "The pig sat on a mat.",
+   "icon": "mat"
   }
  ]
 }
