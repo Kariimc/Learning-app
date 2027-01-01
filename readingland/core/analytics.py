@@ -43,7 +43,7 @@ class Analytics:
     def _accuracy(self, profile_id: int) -> float:
         row = self.db.query_one(
             "SELECT COUNT(*) AS n, SUM(correct) AS ok FROM events "
-            "WHERE profile_id=? AND kind='answer'",
+            "WHERE profile_id=? AND kind IN ('answer','reading')",
             (profile_id,),
         )
         if not row or not row["n"]:

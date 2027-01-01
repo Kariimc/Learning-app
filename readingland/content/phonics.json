@@ -2,7 +2,7 @@
  "id": "phonics",
  "title": "Sound Forest",
  "stage": 3,
- "description": "CVC words, then digraphs and vowel teams. The child blends, builds, and matches beginning sounds.",
+ "description": "CVC words, then digraphs, vowel teams, and ng. The child blends, builds, and matches beginning sounds.",
  "items": [
   {
    "id": "cat",
@@ -248,78 +248,6 @@
    "narration": "kuh, uh, puh. cup!"
   },
   {
-   "id": "sheep",
-   "label": "sheep",
-   "phonemes": [
-    "sh",
-    "ee",
-    "p"
-   ],
-   "graphemes": [
-    "sh",
-    "ee",
-    "p"
-   ],
-   "sounds": [
-    "sh",
-    "ee",
-    "puh"
-   ],
-   "emoji": "",
-   "color": "#F4E7C5",
-   "rhymes": [
-    "bee"
-   ],
-   "narration": "sh, ee, puh. sheep!"
-  },
-  {
-   "id": "bee",
-   "label": "bee",
-   "phonemes": [
-    "b",
-    "ee"
-   ],
-   "graphemes": [
-    "b",
-    "ee"
-   ],
-   "sounds": [
-    "buh",
-    "ee"
-   ],
-   "emoji": "",
-   "color": "#FFD23F",
-   "rhymes": [
-    "sheep"
-   ],
-   "narration": "buh, ee. bee!"
-  },
-  {
-   "id": "boat",
-   "label": "boat",
-   "phonemes": [
-    "b",
-    "oa",
-    "t"
-   ],
-   "graphemes": [
-    "b",
-    "oa",
-    "t"
-   ],
-   "sounds": [
-    "buh",
-    "oh",
-    "tuh"
-   ],
-   "emoji": "",
-   "color": "#5DC1F0",
-   "rhymes": [
-    "coat"
-   ],
-   "narration": "buh, oh, tuh. boat!"
-  },
-  {
    "id": "ship",
    "label": "ship",
    "phonemes": [
@@ -418,6 +346,111 @@
     "ship"
    ],
    "narration": "ch, ih, kuh. chick!"
+  },
+  {
+   "id": "sheep",
+   "label": "sheep",
+   "phonemes": [
+    "sh",
+    "ee",
+    "p"
+   ],
+   "graphemes": [
+    "sh",
+    "ee",
+    "p"
+   ],
+   "sounds": [
+    "sh",
+    "ee",
+    "puh"
+   ],
+   "emoji": "",
+   "color": "#F4E7C5",
+   "rhymes": [
+    "bee"
+   ],
+   "narration": "sh, ee, puh. sheep!"
+  },
+  {
+   "id": "bee",
+   "label": "bee",
+   "phonemes": [
+    "b",
+    "ee"
+   ],
+   "graphemes": [
+    "b",
+    "ee"
+   ],
+   "sounds": [
+    "buh",
+    "ee"
+   ],
+   "emoji": "",
+   "color": "#FFD23F",
+   "rhymes": [
+    "sheep"
+   ],
+   "narration": "buh, ee. bee!"
+  },
+  {
+   "id": "boat",
+   "label": "boat",
+   "phonemes": [
+    "b",
+    "oa",
+    "t"
+   ],
+   "graphemes": [
+    "b",
+    "oa",
+    "t"
+   ],
+   "sounds": [
+    "buh",
+    "oh",
+    "tuh"
+   ],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "rhymes": [
+    "coat"
+   ],
+   "narration": "buh, oh, tuh. boat!"
+  },
+  {
+   "id": "sings",
+   "label": "sings",
+   "phonemes": ["s", "i", "ng", "s"],
+   "graphemes": ["s", "i", "ng", "s"],
+   "sounds": ["sss", "ih", "ng", "sss"],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "rhymes": [],
+   "narration": "sss, ih, ng, sss. sings!"
+  },
+  {
+   "id": "rain",
+   "label": "rain",
+   "phonemes": ["r", "ai", "n"],
+   "graphemes": ["r", "ai", "n"],
+   "sounds": ["rrr", "ay", "nnn"],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "rhymes": ["play"],
+   "narration": "rrr, ay, nnn. rain!"
+  },
+  {
+   "id": "play",
+   "label": "play",
+   "phonemes": ["p", "l", "ay"],
+   "graphemes": ["p", "l", "ay"],
+   "sounds": ["puh", "lll", "ay"],
+   "emoji": "",
+   "color": "#3DDC97",
+   "rhymes": ["rain"],
+   "narration": "puh, lll, ay. play!"
   }
  ]
 }

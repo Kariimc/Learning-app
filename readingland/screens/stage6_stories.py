@@ -73,13 +73,18 @@ class _Tap(ButtonBehavior, KivyImage):
 
 
 class _Book(ButtonBehavior, RoundedCard):
-    def __init__(self, book, on_tap, done, **kw):
+    def __init__(self, book, on_tap, done, locked=False, **kw):
         super().__init__(orientation="vertical", padding=dp(14), spacing=dp(8), **kw)
         self._on_tap = on_tap
+        self.locked = locked
         self.bg_color = list(config.hex_rgba(book.color) if book.color else config.PALETTE["cream"])
         cover = card_image(f"{book.id}_p0")
         self.add_widget(ArtPanel(cover or "", size_hint_y=0.8))
-        title = book.label + ("  (read!)" if done else "")
+        if locked:
+            title = book.label + "  (later)"
+            self.opacity = 0.55
+        else:
+            title = book.label + ("  (read!)" if done else "")
         self.add_widget(text_label(title, dp(28), size_hint_y=0.2))
 
     def on_press(self):
@@ -88,6 +93,9 @@ class _Book(ButtonBehavior, RoundedCard):
 
     def on_release(self):
         Animation(_bounce=1.0, d=0.15, t="out_back").start(self)
+        if self.locked:
+            app().audio.play_sfx("locked")
+            return
         self._on_tap(self)
 
 
@@ -214,9 +222,12 @@ class Stage6Screen(BaseScreen):
         self.library.clear_widgets()
         session = app().session
         mastery = session.progress.item_mastery(session.pid, self.STAGE)
+        forest = session.progress.item_mastery(session.pid, 3)
         for book in app().content.items(self.STAGE):
             done = mastery.get(book.id, 0) >= config.MASTERY_THRESHOLD
-            self.library.add_widget(_Book(book, self._make_open(book), done))
+            needs = book.data.get("needs") or []
+            locked = any(forest.get(need, 0) < config.MASTERY_THRESHOLD for need in needs)
+            self.library.add_widget(_Book(book, self._make_open(book), done, locked=locked))
         self.later(lambda: self.mascot.say(NAV_LINES["greet_story"], key="greet_story"), 0.3)
 
     def _make_open(self, book):
@@ -272,9 +283,13 @@ class Stage6Screen(BaseScreen):
         pages = self._pages()
         if not pages or self._finished or self._listening:
             return
-        from readingland.core.listen import listener_ready
+        from readingland.core.listen import listener_ready, mic_allowed, request_mic
         if not listener_ready():
             self.page_text.text = "The listening helper is not ready on this tablet."
+            return
+        if not mic_allowed():
+            request_mic()
+            self.page_text.text = "Ask a grown-up to allow the microphone, then tap it again."
             return
         self._listening = True
         self._listen_expected = pages[self._page].get("text", "")
@@ -314,20 +329,35 @@ class Stage6Screen(BaseScreen):
                 app().session.pid, "reading", stage=self.STAGE, item_id=self._book.id,
                 correct=score.passed, payload=",".join(score.missed),
             )
-        if score.passed:
+        if score.passed and not score.missed:
             self.page_text.text = "You read every word!"
-            self.reader_mascot.say("You read every word!", key="ln_you_did_it", kind="happy")
+            self.reader_mascot.say("You read every word!", key="ln_fantastic_reading", kind="happy")
+        elif score.passed:
+            missed = ", ".join(score.missed[:3])
+            self.page_text.text = f"Almost! Try this little word: {missed}."
+            self._coach_word(score.missed[0])
         else:
             missed = ", ".join(score.missed[:3])
             self.page_text.text = f"Try these words again: {missed}."
-            word = score.missed[0] if score.missed else ""
-            item = app().content.item(3, word) if word else None
-            phonemes = item.data.get("phonemes") if item else None
-            if not (word and app().audio.sound_out(word, phonemes)):
-                if word and app().audio.word_path(word):
-                    app().audio.narrate(word)
-                else:
-                    self.reader_mascot.say(NAV_LINES["retry_read"], key="retry_read", kind="encourage")
+            self._coach_word(score.missed[0] if score.missed else "")
+
+    def _coach_word(self, word):
+        item = None
+        if word:
+            for stage in (3, 4):
+                for candidate in app().content.items(stage):
+                    if candidate.label.lower() == word:
+                        item = candidate
+                        break
+                if item:
+                    break
+        phonemes = item.data.get("phonemes") if item else None
+        if word and app().audio.sound_out(word, phonemes):
+            return
+        if word and app().audio.word_path(word):
+            app().audio.narrate(word)
+        else:
+            self.reader_mascot.say(NAV_LINES["retry_read"], key="retry_read", kind="encourage")
 
     def _read_page(self):
         if self._pages() and not self._finished:

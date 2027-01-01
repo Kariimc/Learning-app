@@ -513,6 +513,15 @@
    "emoji": "",
    "color": "#5DC1F0",
    "narration": "bath"
+  },
+  {
+   "id": "sings",
+   "label": "sings",
+   "kind": "verb",
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "sings",
+   "icon": "bird"
   }
  ]
 }

@@ -436,6 +436,33 @@
    "color": "#F4E7C5",
    "narration": "The sheep is big.",
    "icon": "sheep"
+  },
+  {
+   "id": "s_bird_sings",
+   "label": "The bird sings.",
+   "words": ["The", "bird", "sings", "."],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "The bird sings.",
+   "icon": "bird"
+  },
+  {
+   "id": "s_sheep_play",
+   "label": "The sheep can play.",
+   "words": ["The", "sheep", "can", "play", "."],
+   "emoji": "",
+   "color": "#3DDC97",
+   "narration": "The sheep can play.",
+   "icon": "play"
+  },
+  {
+   "id": "s_see_rain",
+   "label": "I see rain.",
+   "words": ["I", "see", "rain", "."],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "I see rain.",
+   "icon": "rain"
   }
  ]
 }

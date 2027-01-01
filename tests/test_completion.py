@@ -20,7 +20,7 @@ def test_stage_one_and_phonics_have_voice(content):
         assert am.word_path(it.label), it.id
     assert len(content.items(3)) >= 18
     ids = {it.id for it in content.items(3)}
-    for word in ("sheep", "ship", "fish", "shell", "chick", "bee", "boat"):
+    for word in ("sheep", "ship", "fish", "shell", "chick", "bee", "boat", "rain", "play", "sings"):
         assert word in ids
     for it in content.items(3):
         assert am.word_path(it.label), it.id
@@ -37,7 +37,7 @@ def test_later_books_use_words_the_child_has_met(content):
     taught = {it.label.lower() for it in content.items(3)}
     taught |= {it.label.lower() for it in content.items(4)}
     taught |= {"i", "a"}
-    for book_id in ("story_ship", "story_rain_boat"):
+    for book_id in ("story_ship", "story_rain_boat", "story_bird_sings"):
         book = content.item(6, book_id)
         assert book and len(book.data["pages"]) >= 6
         for page in book.data["pages"]:

@@ -19,8 +19,14 @@ _ALIASES = {
     "rain": {"rain", "reign"},
     "a": {"a", "uh"},
     "i": {"i", "eye", "aye"},
-    "the": {"the", "da"},
+    "the": {"the", "da", "duh"},
+    "see": {"see", "sea"},
+    "to": {"to", "too", "two"},
 }
+
+# Early readers often drop a little word. Praise the reading when every
+# naming or doing word is there, and still point at a skipped little word.
+_LITTLE = {"a", "the", "i"}
 
 
 def words_in(text: str) -> List[str]:
@@ -36,7 +42,10 @@ class ReadingScore:
 
     @property
     def passed(self) -> bool:
-        return bool(self.expected) and not self.missed
+        if not self.expected:
+            return False
+        missed_content = [w for w in self.missed if w not in _LITTLE]
+        return not missed_content
 
 
 def score_reading(expected: str, heard: str) -> ReadingScore:
@@ -64,4 +73,15 @@ def score_reading(expected: str, heard: str) -> ReadingScore:
             matched.extend(want[i1:i2])
         elif tag in ("replace", "delete"):
             missed.extend(want[i1:i2])
-    return ReadingScore(expected=want, heard=normalized, matched=matched, missed=missed)
+    # A close child pronunciation of the last sound still counts: sing / sings.
+    rescued = []
+    still = []
+    heard_set = set(normalized)
+    for word in missed:
+        stem = word[:-1] if word.endswith("s") and len(word) > 3 else ""
+        if stem and stem in heard_set and stem not in want:
+            rescued.append(word)
+        else:
+            still.append(word)
+    matched.extend(rescued)
+    return ReadingScore(expected=want, heard=normalized, matched=matched, missed=still)

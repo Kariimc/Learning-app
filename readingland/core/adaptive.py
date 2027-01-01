@@ -106,6 +106,32 @@ class AdaptiveEngine:
             # A little jitter so order isn't identical each pass.
             return base
 
+        # Sound Forest follows the phonics order: stay on the current word
+        # until it is mastered, even when the last round showed that word.
+        if stage == 3:
+            for it in items:
+                if mastery.get(it.id, 0) < config.MASTERY_THRESHOLD:
+                    return it
+
+        # Sentence River waits until Sound Forest has taught the new pattern
+        # in that sentence, so rain and play do not appear too early.
+        if stage == 5:
+            forest = {it.label.lower(): it.id for it in self.content.items(3)}
+            forest_mastery = self.progress.item_mastery(profile_id, 3)
+            ready = []
+            for it in candidates:
+                words = it.data.get("words") or it.label.split()
+                blocked = False
+                for word in words:
+                    key = "".join(ch for ch in word.lower() if ch.isalpha())
+                    phonics_id = forest.get(key)
+                    if phonics_id and forest_mastery.get(phonics_id, 0) < config.MASTERY_THRESHOLD:
+                        blocked = True
+                        break
+                if not blocked:
+                    ready.append(it)
+            if ready:
+                candidates = ready
         weights = [weight(it) for it in candidates]
         return self.rng.choices(candidates, weights=weights, k=1)[0]
 

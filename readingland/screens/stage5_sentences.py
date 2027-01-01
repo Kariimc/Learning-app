@@ -87,9 +87,13 @@ class Stage5Screen(BaseScreen):
         """Listen to the child read this sentence and point at missed words."""
         if not self._target or self._locked or self._listening:
             return
-        from readingland.core.listen import listener_ready
+        from readingland.core.listen import listener_ready, mic_allowed, request_mic
         if not listener_ready():
             self.prompt_lbl.text = "The listening helper is not ready on this tablet."
+            return
+        if not mic_allowed():
+            request_mic()
+            self.prompt_lbl.text = "Ask a grown-up to allow the microphone, then tap it again."
             return
         self._listening = True
         self.prompt_lbl.text = "Read the sentence out loud. Tap a word to hear it."
@@ -128,16 +132,28 @@ class Stage5Screen(BaseScreen):
             app().session.pid, "reading", stage=self.STAGE, item_id=self._target.id,
             correct=score.passed, payload=",".join(score.missed),
         )
-        if score.passed:
+        if score.passed and not score.missed:
             self.prompt_lbl.text = "You read every word!"
-            self.mascot.say("You read every word!", key="ln_you_did_it", kind="happy")
+            self.mascot.say("You read every word!", key="ln_fantastic_reading", kind="happy")
+        elif score.passed:
+            missed = ", ".join(score.missed[:3])
+            self.prompt_lbl.text = f"Almost! Try this little word: {missed}."
+            self._coach(score.missed[0])
         else:
             missed = ", ".join(score.missed[:3])
             self.prompt_lbl.text = f"Try these words again: {missed}."
             self._coach(score.missed[0] if score.missed else "")
 
     def _coach(self, word):
-        item = app().content.item(3, word) if word else None
+        item = None
+        if word:
+            for stage in (3, 4):
+                for candidate in app().content.items(stage):
+                    if candidate.label.lower() == word:
+                        item = candidate
+                        break
+                if item:
+                    break
         phonemes = item.data.get("phonemes") if item else None
         if word and app().audio.sound_out(word, phonemes):
             return
@@ -155,6 +171,25 @@ class Stage5Screen(BaseScreen):
     def _render_choices(self):
         from ..ui.assets import content_icon
         choices = app().session.build_choices(self.STAGE, self._target)
+        want_icon = self._target.data.get("icon") or self._target.id
+        unique = [self._target]
+        seen = {want_icon}
+        for item in choices:
+            icon_id = item.data.get("icon") or item.id
+            if item.id == self._target.id or icon_id in seen:
+                continue
+            seen.add(icon_id)
+            unique.append(item)
+        if len(unique) < 2:
+            for item in app().content.items(self.STAGE):
+                icon_id = item.data.get("icon") or item.id
+                if icon_id not in seen:
+                    unique.append(item)
+                    seen.add(icon_id)
+                if len(unique) >= 3:
+                    break
+        choices = unique[:3]
+        app().session.rng.shuffle(choices)
         self.choice_row.cols = len(choices)
         self.choice_row.clear_widgets()
         for item in choices:

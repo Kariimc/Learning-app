@@ -41,8 +41,8 @@ scripts/build_apk.sh release
 Notes:
 - `orientation = landscape`, `fullscreen = 1`, `minapi = 24` (Android 7+),
   `archs = arm64-v8a, armeabi-v7a` cover the vast majority of tablets.
-- **No permissions** requested (`android.permissions =`) — reinforces the offline,
-  child-safe, privacy-first promise.
+- **Microphone only** (`RECORD_AUDIO`) for the read-aloud check. No internet
+  permission. A child's reading stays on the tablet and is not uploaded.
 - The build script sets up stable Android build tools and patches
   python-for-android so both architectures package cleanly.
 

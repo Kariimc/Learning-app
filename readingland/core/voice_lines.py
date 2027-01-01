@@ -2,7 +2,7 @@
 
 Universal lines (praise, retry, greetings) plus per-content voice keys for
 the 26 letters and the Stage 4 words. All keys map to
-``assets/audio/voice/mabel/<key>.mp3``; the app falls back to TTS when absent.
+``assets/audio/voice/mabel/<key>.mp3``. A missing recording stays silent.
 """
 from __future__ import annotations
 

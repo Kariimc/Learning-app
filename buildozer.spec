@@ -30,8 +30,9 @@ android.allow_backup = 1
 # stall on the "Accept? (y/N)" prompt. Intended for automation only.
 android.accept_sdk_license = True
 
-# No internet permission requested - the app is fully offline by design.
-android.permissions =
+# Microphone is requested only for the read-aloud check. No internet permission:
+# the app stays offline, and the recording is not uploaded.
+android.permissions = RECORD_AUDIO
 
 # Splash / icon.
 icon.filename = assets/images/ui/app_icon.png

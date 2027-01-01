@@ -159,7 +159,121 @@ def transcribe_wav(path: str) -> Optional[str]:
         return None
 
 
+def _listen_android(seconds: float) -> Optional[str]:
+    """Use the tablet's own speech recognizer. Returns None if it cannot listen."""
+    try:
+        from jnius import autoclass, PythonJavaClass, java_method, cast
+    except Exception:
+        return None
+    try:
+        PythonActivity = autoclass("org.kivy.android.PythonActivity")
+        SpeechRecognizer = autoclass("android.speech.SpeechRecognizer")
+        RecognizerIntent = autoclass("android.speech.RecognizerIntent")
+        Intent = autoclass("android.content.Intent")
+        Locale = autoclass("java.util.Locale")
+        Bundle = autoclass("android.os.Bundle")
+    except Exception:
+        return None
+
+    result = {"text": None, "done": False}
+
+    class Listener(PythonJavaClass):
+        __javainterfaces__ = ["android/speech/RecognitionListener"]
+        __javacontext__ = "app"
+
+        @java_method("(Landroid/os/Bundle;)V")
+        def onReadyForSpeech(self, params):
+            pass
+
+        @java_method("()V")
+        def onBeginningOfSpeech(self):
+            pass
+
+        @java_method("(F)V")
+        def onRmsChanged(self, rmsdB):
+            pass
+
+        @java_method("([B)V")
+        def onBufferReceived(self, buffer):
+            pass
+
+        @java_method("()V")
+        def onEndOfSpeech(self):
+            pass
+
+        @java_method("(I)V")
+        def onError(self, error):
+            result["done"] = True
+
+        @java_method("(Landroid/os/Bundle;)V")
+        def onResults(self, results):
+            matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+            if matches and matches.size() > 0:
+                result["text"] = matches.get(0)
+            result["done"] = True
+
+        @java_method("(Landroid/os/Bundle;)V")
+        def onPartialResults(self, partialResults):
+            pass
+
+        @java_method("(ILandroid/os/Bundle;)V")
+        def onEvent(self, eventType, params):
+            pass
+
+    import time
+    activity = PythonActivity.mActivity
+    listener = Listener()
+    result["listener"] = listener
+
+    def start(_dt=None):
+        recognizer = SpeechRecognizer.createSpeechRecognizer(activity)
+        recognizer.setRecognitionListener(listener)
+        intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                        RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.US.toString())
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, True)
+        recognizer.startListening(intent)
+        result["recognizer"] = recognizer
+
+    class Run(PythonJavaClass):
+        __javainterfaces__ = ["java/lang/Runnable"]
+        __javacontext__ = "app"
+
+        def __init__(self, fn):
+            super().__init__()
+            self.fn = fn
+
+        @java_method("()V")
+        def run(self):
+            self.fn()
+
+    starter = Run(start)
+    result["starter"] = starter
+    activity.runOnUiThread(starter)
+    deadline = time.time() + seconds + 2
+    while not result["done"] and time.time() < deadline:
+        time.sleep(0.1)
+    recognizer = result.get("recognizer")
+    if recognizer is not None:
+        try:
+            stopper = Run(lambda: recognizer.destroy())
+            result["stopper"] = stopper
+            activity.runOnUiThread(stopper)
+        except Exception:
+            pass
+    text = result.get("text")
+    return text.strip() if text else None
+
+
 def listen_once(seconds: float = 8.0) -> Optional[str]:
+    try:
+        from kivy.utils import platform
+    except Exception:
+        platform = "linux"
+    if platform == "android":
+        return _listen_android(seconds)
     path = record_wav(seconds)
     if not path:
         return None
@@ -172,10 +286,51 @@ def listen_once(seconds: float = 8.0) -> Optional[str]:
             pass
 
 
+def mic_allowed() -> bool:
+    """True when the tablet has already allowed the microphone."""
+    try:
+        from kivy.utils import platform
+    except Exception:
+        return True
+    if platform != "android":
+        return True
+    try:
+        from android.permissions import Permission, check_permission
+        return bool(check_permission(Permission.RECORD_AUDIO))
+    except Exception:
+        return True
+
+
+def request_mic() -> None:
+    """Ask for the microphone. The child taps the mic again after allowing it."""
+    try:
+        from android.permissions import Permission, request_permissions
+        request_permissions([Permission.RECORD_AUDIO])
+    except Exception:
+        pass
+
+
 def listener_ready() -> bool:
-    """True when a speech model can be imported. The mic is checked when listening."""
+    """True when this device can record and turn speech into words."""
+    try:
+        from kivy.utils import platform
+    except Exception:
+        platform = "linux"
+    if platform == "android":
+        try:
+            from jnius import autoclass  # noqa: F401
+            return True
+        except Exception:
+            return False
+    if not shutil_which("ffmpeg"):
+        return False
     try:
         import faster_whisper  # noqa: F401
         return True
     except Exception:
         return False
+
+
+def shutil_which(name: str) -> bool:
+    from shutil import which
+    return bool(which(name))
