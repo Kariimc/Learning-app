@@ -10,10 +10,6 @@ name: Fetch generated assets
 #                   i.e. right after new generations are added to it.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'scripts/fetch_assets.py'
-      - '.github/workflows/fetch-assets.yml'
 
 permissions:
   contents: write
@@ -36,7 +32,7 @@ jobs:
 
       - name: Download assets
         continue-on-error: true   # commit whatever downloaded even if a few URLs fail
-        run: python scripts/fetch_assets.py --force
+        run: python scripts/fetch_assets.py
 
       - name: Commit any new assets
         run: |

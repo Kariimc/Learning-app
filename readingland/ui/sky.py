@@ -27,6 +27,7 @@ import os
 import random
 
 from kivy.clock import Clock
+from kivy.metrics import dp
 from kivy.graphics import Color, Rectangle, RenderContext
 from kivy.uix.image import Image as KImage
 from kivy.uix.label import Label
@@ -53,8 +54,9 @@ void main(void) {
     vec3 hi = mix(vec3(0.15,0.52,0.86), vec3(0.26,0.50,0.86), warm);
     vec3 mid= mix(vec3(0.47,0.78,0.96), vec3(0.99,0.82,0.56), warm);
     vec3 lo = mix(vec3(0.86,0.95,1.00), vec3(1.00,0.90,0.66), warm);
-    // y counts DOWN the screen here. Every stop was upside down until this.
-    float y = 1.0 - uv.y;
+    // gl_FragCoord counts UP from the bottom of the window, so gold sits low
+    // and blue sits high. (export_to_png flips this in its captures.)
+    float y = uv.y;
     // the warm band is held high so gold never meets blue in the middle of the
     // screen, which turned the whole thing mauve
     float k = mix(0.55, 0.78, warm);
@@ -90,7 +92,8 @@ class ShaderSky(Widget):
         self._t = 0.0
         self._warm = warm
         self.bind(pos=self._sync, size=self._sync)
-        self._ev = Clock.schedule_interval(self._tick, 1 / 60.0)
+        self._ev = None
+        self._tick(0)
 
     def _sync(self, *_):
         self._rect.pos = self.pos
@@ -104,6 +107,10 @@ class ShaderSky(Widget):
                                      float(max(1, self.height))]
         self.canvas.ask_update()
 
+    def start(self):
+        if self._ev is None:
+            self._ev = Clock.schedule_interval(self._tick, 1 / 30.0)
+
     def stop(self):
         if getattr(self, "_ev", None):
             self._ev.cancel()
@@ -114,8 +121,8 @@ class WoolCloud(KImage):
     """One cloud drifting past. Depth comes from speed, not from a blur."""
 
     def __init__(self, speed: float, yfrac: float, width_px: float, which: int = 1, **kw):
-        super().__init__(source=wool_path(which), allow_stretch=True,
-                         keep_ratio=True, size_hint=(None, None), **kw)
+        super().__init__(source=wool_path(which), fit_mode="contain", mipmap=True,
+                         size_hint=(None, None), **kw)
         self.speed = speed
         self.yfrac = yfrac
         self.wpx = width_px
@@ -144,34 +151,53 @@ class Perched(ButtonBehavior, Widget):
     """Something standing on its own wool, with its name underneath.
 
     Use this for a land on the map, a child on the picker, a character anywhere.
-    Pass ``art`` as an image path, or leave it None to perch text alone.
-    The whole thing, wool and all, is the tap target.
+    ``wpx`` is the size of the square the art fits inside. The whole thing,
+    wool and all, is the tap target.
     """
 
     def __init__(self, art=None, cxf=0.5, cyf=0.5, wpx=200, label="",
-                 phase=0.0, which=1, label_color=None, on_tap=None, dim=False, **kw):
+                 phase=0.0, which=1, label_color=None, on_tap=None, dim=False,
+                 progress=None, progress_color=None, badge=None, label_size=None,
+                 **kw):
         super().__init__(size_hint=(None, None), **kw)
         self._on_tap = on_tap
         self._dim = dim
-        from ..ui import theme  # local import keeps this module import-light
-        self.wool = KImage(source=wool_path(which), allow_stretch=True,
-                           keep_ratio=True, size_hint=(None, None))
+        from ..ui import theme
+        self.wool = KImage(source=wool_path(which), fit_mode="contain", mipmap=True,
+                           size_hint=(None, None))
         self.add_widget(self.wool)
         self.img = None
         if art:
-            self.img = KImage(source=str(art), allow_stretch=True,
-                              keep_ratio=True, size_hint=(None, None))
+            self.img = KImage(source=str(art), fit_mode="contain", mipmap=True,
+                              size_hint=(None, None))
             self.add_widget(self.img)
-        self.lbl = Label(text=label, bold=True, font_size=theme.FONT_HEADING,
+        self.lbl = Label(text=label, bold=True,
+                         font_size=label_size or theme.FONT_BODY,
+                         font_name=theme.font(),
                          color=label_color or config.PALETTE["ink"],
+                         outline_color=(1, 0.97, 0.9, 1), outline_width=max(1, int(dp(2))),
                          size_hint=(None, None), halign="center", valign="middle")
         self.add_widget(self.lbl)
+        self.bar = None
+        if progress is not None:
+            from .widgets import ChunkyProgressBar
+            self.bar = ChunkyProgressBar(size_hint=(None, None), value=progress,
+                                         bar_color=list(progress_color or config.PALETTE["mint"]))
+            self.add_widget(self.bar)
+        self.badge = None
+        if badge:
+            from .icons import IconButton
+            self.badge = IconButton(icon=badge, size_hint=(None, None),
+                                    size=(dp(52), dp(52)),
+                                    icon_color=list(config.PALETTE["grape"]))
+            self.badge.on_touch_down = lambda t: False
+            self.add_widget(self.badge)
         self.cxf, self.cyf, self.wpx, self.phase = cxf, cyf, wpx, phase
         if dim:
-            for w in (self.wool, self.lbl):
-                w.opacity = 0.55
+            self.wool.opacity = 0.7
+            self.lbl.opacity = 0.75
             if self.img is not None:
-                self.img.opacity = 0.42
+                self.img.opacity = 0.5
 
     def on_release(self):
         if self._on_tap:
@@ -181,33 +207,38 @@ class Perched(ButtonBehavior, Widget):
         if not self.wool.texture:
             return
         bob = math.sin(t * 0.7 + self.phase) * H * 0.008
-        sway = math.cos(t * 0.33 + self.phase) * W * 0.004
+        sway = math.cos(t * 0.33 + self.phase) * W * 0.003
         cx = W * self.cxf + sway
         cy = H * self.cyf + bob
         h = self.wpx
-        if self.img is not None and self.img.texture:
-            h = self.wpx * self.img.texture.height / self.img.texture.width
-            self.img.size = (self.wpx, h)
-            self.img.pos = (cx - self.wpx / 2, cy - h / 2)
-        ww = self.wpx * 2.05
+        ww = self.wpx * 1.55
         wh = ww * self.wool.texture.height / self.wool.texture.width
         self.wool.size = (ww, wh)
-        self.wool.center = (cx, cy - h * 0.42)
-        self.lbl.size = (ww, 44)
-        self.lbl.text_size = (ww, None)
-        if self.img is not None:
-            # measured off the wool, not off the picture: a tall portrait sinks
-            # its cloud lower, and a fixed drop let the name touch the wool
-            # the wool PNG carries transparent padding under the puff, so the
-            # name sits just inside the box rather than a fixed drop below it
-            self.lbl.center = (cx, self.wool.y + 10)
+        if self.img is not None and self.img.texture:
+            tex = self.img.texture
+            k = self.wpx / max(tex.width, tex.height)
+            self.img.size = (tex.width * k, tex.height * k)
+            self.img.pos = (cx - self.img.width / 2, cy - h / 2)
+            self.wool.center = (cx, cy - h * 0.5)
+            self.lbl.size = (ww * 1.3, dp(36))
+            self.lbl.center = (cx, self.wool.y + wh * 0.12)
         else:
-            # nothing standing on it, so the name stands on the wool itself
-            # rather than floating under a bare cloud
-            self.lbl.center = (cx, cy - h * 0.42 + wh * 0.04)
-        # the tap target is the whole thing: art, wool and name together
-        self.size = (ww, h + wh)
-        self.center = (cx, cy - h * 0.18)
+            self.wool.center = (cx, cy)
+            self.lbl.size = (ww, dp(40))
+            self.lbl.center = (cx, cy)
+        self.lbl.text_size = (self.lbl.width, None)
+        bottom = self.lbl.y
+        if self.bar is not None:
+            self.bar.size = (self.wpx * 0.9, dp(16))
+            self.bar.center = (cx, self.lbl.y - dp(8))
+            bottom = self.bar.y
+        if self.badge is not None:
+            b = self.badge
+            b.pos = (cx + self.wpx * 0.38 - b.width / 2, cy - h * 0.22 - b.height / 2)
+        top = cy + h / 2 if self.img is not None else self.wool.top
+        bottom = min(bottom, self.wool.y)
+        self.size = (ww, top - bottom)
+        self.pos = (cx - ww / 2, bottom)
 
 
 class Standing(ButtonBehavior, Widget):
@@ -217,43 +248,48 @@ class Standing(ButtonBehavior, Widget):
     from a parent layout, so it can go in a scrolling column or a grid and
     still obey the one rule: wool is the surface, and nothing sits on a flat
     panel. Pass ``art`` for a picture standing on the cloud, or leave it out
-    and ``label`` sits on the wool itself. That is how a number gets a place
-    to be without a card being drawn behind it.
+    and ``label`` sits on the wool itself.
     """
 
     def __init__(self, art=None, label="", caption="", which=1, dim=False,
                  on_tap=None, label_color=None, caption_color=None,
-                 label_size=None, **kw):
+                 label_size=None, progress=None, progress_color=None, **kw):
         super().__init__(**kw)
         from ..ui import theme
         self._on_tap = on_tap
-        self.wool = KImage(source=wool_path(which), allow_stretch=True,
-                           keep_ratio=True, size_hint=(None, None))
+        self.wool = KImage(source=wool_path(which), fit_mode="contain", mipmap=True,
+                           size_hint=(None, None))
         self.add_widget(self.wool)
         self.img = None
         if art:
-            self.img = KImage(source=str(art), allow_stretch=True,
-                              keep_ratio=True, size_hint=(None, None))
+            self.img = KImage(source=str(art), fit_mode="contain", mipmap=True,
+                              size_hint=(None, None))
             self.add_widget(self.img)
         ink = config.PALETTE["ink"]
-        self.lbl = Label(text=label, bold=True,
-                         font_size=label_size or theme.FONT_BODY,
+        self._label_size = label_size or theme.FONT_BODY
+        self.lbl = Label(text=label, bold=True, font_size=self._label_size,
+                         font_name=theme.font(),
                          color=label_color or ink, size_hint=(None, None),
                          halign="center", valign="middle")
         self.add_widget(self.lbl)
-        self.cap = Label(text=caption, font_size=theme.FONT_LABEL,
+        self.cap = Label(text=caption, font_size=theme.FONT_LABEL, bold=True,
+                         font_name=theme.font(),
                          color=caption_color or ink, size_hint=(None, None),
                          halign="center", valign="middle")
         self.add_widget(self.cap)
+        self.bar = None
+        if progress is not None:
+            from .widgets import ChunkyProgressBar
+            self.bar = ChunkyProgressBar(size_hint=(None, None), value=progress,
+                                         bar_color=list(progress_color or config.PALETTE["mint"]))
+            self.add_widget(self.bar)
         if dim:
-            self.wool.opacity = 0.55
-            self.lbl.opacity = 0.70
+            self.wool.opacity = 0.6
+            self.lbl.opacity = 0.7
             if self.img is not None:
-                self.img.opacity = 0.42
-        # Laid out on the frame AFTER the change, never during it. Binding
-        # straight to pos ran this while the grid was still moving the box, so
-        # every cloud kept the position it had mid-layout and the whole row sat
-        # half a column to the left of its own labels.
+                self.img.opacity = 0.35
+        # Laid out on the frame AFTER the change, never during it, so a grid
+        # that is still moving this box cannot leave the cloud behind.
         self._relay = Clock.create_trigger(self._lay, -1)
         self.bind(pos=self._relay, size=self._relay)
         self.wool.bind(texture=self._relay)
@@ -272,33 +308,45 @@ class Standing(ButtonBehavior, Widget):
         cx = self.center_x
         has_cap = bool(self.cap.text)
         has_art = self.img is not None and self.img.texture
-        # The box is read from the bottom up: caption, then name, then the
-        # wool, then whatever stands on it. Getting this order wrong once put
-        # the name underneath its own figures.
-        # one cloud height for both kinds, so a row of them lines up whether or
-        # not each box happens to have a picture standing on it
-        ww = w * 0.72
-        wh = ww * self.wool.texture.height / self.wool.texture.width
-        wool_cy = self.y + h * (0.48 if has_art else 0.50)
-        self.wool.size = (ww, wh)
-        self.wool.center = (cx, wool_cy)
-        if has_art:
-            ah = h * 0.46
-            aw = ah * self.img.texture.width / self.img.texture.height
-            if aw > w * 0.72:                     # keep it inside its own box
-                aw = w * 0.72
-                ah = aw * self.img.texture.height / self.img.texture.width
-            self.img.size = (aw, ah)
-            self.img.center = (cx, wool_cy + ah * 0.40)
-            self.lbl.size = (w, h * 0.14)
-            self.lbl.text_size = self.lbl.size
-            self.lbl.center = (cx, self.y + h * (0.20 if has_cap else 0.10))
-        else:
-            # no picture: the words stand on the wool instead
-            self.lbl.size = (ww * 0.92, wh * 0.72)
-            self.lbl.text_size = self.lbl.size
-            self.lbl.center = (cx, wool_cy + wh * 0.05)
+        ratio = self.wool.texture.height / self.wool.texture.width
+        line = dp(30)
+        y = self.y
+        if self.bar is not None:
+            self.bar.size = (w * 0.6, dp(16))
+            self.bar.pos = (cx - self.bar.width / 2, y)
+            y += dp(20)
         if has_cap:
-            self.cap.size = (w, h * 0.13)
+            self.cap.font_size = dp(19)
+            self.cap.size = (w, line * 1.5)
             self.cap.text_size = self.cap.size
-            self.cap.center = (cx, self.y + h * 0.07)
+            self.cap.pos = (self.x, y)
+            y += line * 1.5
+        if has_art:
+            self.lbl.size = (w, line)
+            self.lbl.text_size = self.lbl.size
+            self.lbl.pos = (self.x, y)
+            y += line
+            room = self.top - y
+            ww = min(w * 0.8, room * 0.55 / ratio)
+            self.wool.size = (ww, ww * ratio)
+            self.wool.pos = (cx - ww / 2, y)
+            tex = self.img.texture
+            ah = room * 0.78
+            aw = ah * tex.width / tex.height
+            if aw > w * 0.75:
+                aw = w * 0.75
+                ah = aw * tex.height / tex.width
+            self.img.size = (aw, ah)
+            self.img.pos = (cx - aw / 2, y + self.wool.height * 0.35)
+            if self.img.top > self.top:
+                self.img.top = self.top
+        else:
+            room = self.top - y
+            ww = min(w * 0.92, room / ratio)
+            self.wool.size = (ww, ww * ratio)
+            self.wool.center = (cx, y + room / 2)
+            self.lbl.size = (ww * 0.8, self.wool.height * 0.7)
+            self.lbl.text_size = self.lbl.size
+            self.lbl.center = self.wool.center
+            n = max(1, len(self.lbl.text))
+            self.lbl.font_size = min(self._label_size, self.lbl.width / (0.58 * n))

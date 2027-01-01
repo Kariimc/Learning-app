@@ -94,6 +94,14 @@ def card_image(item_id: str) -> Optional[str]:
 
 def ui_image(name: str) -> Optional[str]:
     base = os.path.join(config.ASSETS_DIR, "images", "ui")
+    lands = os.path.join(config.ASSETS_DIR, "images", "lands")
+    # The cut-out land art wins over the older signpost copies in ui/.
+    cands = [os.path.join(lands, name + ext) for ext in _IMAGE_EXTS] if name.startswith("land_") else []
+    return _first_existing(*cands, *[os.path.join(base, name + ext) for ext in _IMAGE_EXTS])
+
+
+def effect_image(name: str) -> Optional[str]:
+    base = os.path.join(config.ASSETS_DIR, "images", "effects")
     return _first_existing(*[os.path.join(base, name + ext) for ext in _IMAGE_EXTS])
 
 
@@ -108,6 +116,9 @@ _EMOJI_ICON = {
     "\U0001F3A9": "hat",
 }
 
+# Example words that are one of the cast.
+_CHARACTER_ICON = {"rabbit": "reading_rabbit"}
+
 
 def content_icon(item_id: Optional[str] = None, emoji: Optional[str] = None) -> Optional[str]:
     """Plush cutout art for a content item, or ``None`` to fall back to emoji.
@@ -119,7 +130,11 @@ def content_icon(item_id: Optional[str] = None, emoji: Optional[str] = None) -> 
     base = os.path.join(config.ASSETS_DIR, "images", "cards")
     cands = []
     if item_id:
+        # "Yo-yo" and "yo-yo" both resolve to the yoyo cutout.
+        slug = "".join(ch for ch in item_id.lower() if ch.isalnum() or ch == "_")
         cands += [os.path.join(base, f"icon_{item_id}" + ext) for ext in _IMAGE_EXTS]
+        if slug and slug != item_id:
+            cands += [os.path.join(base, f"icon_{slug}" + ext) for ext in _IMAGE_EXTS]
         # Content ids carry a category prefix (shape_circle, animal_dog...);
         # the cutouts are stored by bare name (icon_circle, icon_dog...).
         if "_" in item_id:
@@ -129,4 +144,7 @@ def content_icon(item_id: Optional[str] = None, emoji: Optional[str] = None) -> 
         slug = _EMOJI_ICON.get(emoji)
         if slug:
             cands += [os.path.join(base, f"icon_{slug}" + ext) for ext in _IMAGE_EXTS]
-    return _first_existing(*cands)
+    found = _first_existing(*cands)
+    if not found and item_id and item_id.lower() in _CHARACTER_ICON:
+        return character_image(_CHARACTER_ICON[item_id.lower()])
+    return found

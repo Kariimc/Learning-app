@@ -44,9 +44,9 @@ def register_main_font() -> bool:
     for path in candidates:
         if config.asset_file_exists(path):
             try:
-                LabelBase.register(name=FONT_MAIN, fn_regular=path)
+                LabelBase.register(name=FONT_MAIN, fn_regular=path, fn_bold=path)
                 # Also register as default so un-named Labels pick it up.
-                LabelBase.register(name="Roboto", fn_regular=path)
+                LabelBase.register(name="Roboto", fn_regular=path, fn_bold=path)
                 _MAIN_FONT_REGISTERED = True
                 return True
             except Exception:
@@ -55,8 +55,10 @@ def register_main_font() -> bool:
 
 
 def register_fonts() -> bool:
-    """Try to register a colour-emoji font. Returns True if one was found."""
+    """Register the display font and an emoji font. Returns True if an emoji
+    font was found."""
     global _EMOJI_FONT_REGISTERED
+    register_main_font()
     if _EMOJI_FONT_REGISTERED:
         return True
     win = os.environ.get("WINDIR", r"C:\Windows")
@@ -91,3 +93,17 @@ def register_fonts() -> bool:
 
 def touch_size() -> float:
     return dp(config.MIN_TOUCH_TARGET_DP)
+
+
+def readable(color):
+    """Darken a content colour until it reads clearly on the cream felt."""
+    r, g, b = color[:3]
+    lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    if lum <= 0.38:
+        return (r, g, b, 1)
+    k = 0.38 / lum
+    return (r * k, g * k, b * k, 1)
+
+
+def font():
+    return FONT_MAIN if register_main_font() else "Roboto"

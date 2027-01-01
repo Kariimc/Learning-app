@@ -35,4 +35,6 @@ def test_item_lookup():
     apple = lib.item(2, "A")
     assert apple is not None
     assert apple.data["word"] == "Apple"
-    assert apple.emoji == "🍎"
+    from readingland.ui.assets import content_icon
+    assert content_icon(apple.data["word"].lower())
+    assert content_icon("yo-yo")

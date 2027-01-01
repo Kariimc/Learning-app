@@ -26,6 +26,18 @@ def test_wrong_answer_never_punishes(session):
     assert session.stars() == before  # never subtracts
 
 
+def test_parent_can_open_lands_for_placement(session):
+    pid = session.pid
+    assert session.progress.is_unlocked(pid, 3) is False
+    session.progress.place_through(pid, 3)
+    assert session.progress.is_unlocked(pid, 1)
+    assert session.progress.is_unlocked(pid, 2)
+    assert session.progress.is_unlocked(pid, 3)
+    assert session.progress.is_unlocked(pid, 4) is False
+    nxt = session.analytics.practice_next(pid)
+    assert "Look & Learn" in nxt or "Practice next" in nxt
+
+
 def test_stage_unlocks_after_threshold(session):
     pid = session.pid
     assert session.progress.is_unlocked(pid, 1) is True

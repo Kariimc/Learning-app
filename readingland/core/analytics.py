@@ -31,6 +31,7 @@ class DashboardReport:
     minutes_last_7_days: int
     stage_breakdown: List[dict] = field(default_factory=list)
     recent_activity: List[dict] = field(default_factory=list)
+    practice_next: str = ""
 
 
 class Analytics:
@@ -113,7 +114,7 @@ class Analytics:
         out = []
         for r in rows:
             out.append({
-                "when": datetime.fromtimestamp(r["ts"], tz=timezone.utc).strftime("%b %d %H:%M"),
+                "when": datetime.fromtimestamp(r["ts"]).strftime("%b %d, %I:%M %p"),
                 "kind": r["kind"],
                 "stage": r["stage"],
                 "item": r["item_id"],
@@ -151,4 +152,20 @@ class Analytics:
             minutes_last_7_days=self._minutes_last_7_days(profile_id),
             stage_breakdown=breakdown,
             recent_activity=self._recent(profile_id),
+            practice_next=self.practice_next(profile_id),
         )
+
+    def practice_next(self, profile_id: int) -> str:
+        """One sentence a parent can act on: the first unfinished open land."""
+        for summary in self.progress.all_summaries(profile_id):
+            if not summary.unlocked:
+                continue
+            if summary.mastered < summary.total:
+                stage = config.STAGE_BY_ID[summary.stage]
+                left = summary.total - summary.mastered
+                skill = stage.get("subtitle", stage["title"])
+                return (
+                    f"Practice next: {stage['title']}. {skill}. "
+                    f"{left} left to master."
+                )
+        return "Every open land is mastered. Read a favorite story again."

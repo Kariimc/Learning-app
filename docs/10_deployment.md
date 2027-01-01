@@ -24,7 +24,7 @@ sudo apt install -y git zip unzip openjdk-17-jdk autoconf libtool \
 
 **Build a debug APK:**
 ```bash
-buildozer -v android debug
+scripts/build_apk.sh debug
 # output: bin/readingland-1.0.0-arm64-v8a_armeabi-v7a-debug.apk
 ```
 
@@ -35,7 +35,7 @@ buildozer android deploy run        # or: adb install -r bin/*.apk
 
 **Release (signed) build:**
 ```bash
-buildozer android release
+scripts/build_apk.sh release
 # then sign with apksigner / zipalign using your keystore, or produce an .aab
 ```
 Notes:
@@ -43,7 +43,8 @@ Notes:
   `archs = arm64-v8a, armeabi-v7a` cover the vast majority of tablets.
 - **No permissions** requested (`android.permissions =`) — reinforces the offline,
   child-safe, privacy-first promise.
-- On Android, the system TTS engine backs the narration fallback (no `pyttsx3`).
+- The build script sets up stable Android build tools and patches
+  python-for-android so both architectures package cleanly.
 
 ## iPad / iOS — kivy-ios
 ```bash
@@ -68,7 +69,7 @@ ship inside the app for offline use.
 - [ ] Real device pass: tap targets comfortable, audio plays, no jank at 60fps.
 - [ ] Replace placeholder art/audio per [`docs/06`](06_asset_list.md) (optional
       for internal builds; required for store).
-- [ ] App icon + splash set in `buildozer.spec`.
+- [x] App icon + splash set in `buildozer.spec`.
 - [ ] Kids-category compliance (no ads, no IAP, no external links, no data
       collection) — already true by design.
 

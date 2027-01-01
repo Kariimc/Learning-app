@@ -55,7 +55,8 @@ class ProgressTracker:
     # Recording answers
     # ------------------------------------------------------------------ #
     def record_answer(
-        self, profile_id: int, stage: int, item_id: str, correct: bool
+        self, profile_id: int, stage: int, item_id: str, correct: bool,
+        steps: int = 1,
     ) -> AnswerResult:
         row = self.db.query_one(
             "SELECT mastery, attempts, correct FROM progress "
@@ -67,7 +68,7 @@ class ProgressTracker:
 
         new_mastery = prev_mastery
         if correct and prev_mastery < config.MASTERY_THRESHOLD:
-            new_mastery = prev_mastery + 1
+            new_mastery = min(config.MASTERY_THRESHOLD, prev_mastery + steps)
         mastered_now = (
             new_mastery >= config.MASTERY_THRESHOLD
             and prev_mastery < config.MASTERY_THRESHOLD
@@ -134,6 +135,17 @@ class ProgressTracker:
         )
         return bool(row and row["unlocked"])
 
+    def place_through(self, profile_id: int, stage: int) -> int:
+        """Open every land up to ``stage`` so a parent can place a child.
+
+        Later lands the child already earned stay open. Nothing is locked again.
+        """
+        stage = max(1, min(stage, max(config.STAGE_BY_ID)))
+        for sid in range(1, stage + 1):
+            if not self.is_unlocked(profile_id, sid):
+                self._unlock(profile_id, sid)
+        return stage
+
     def _unlock(self, profile_id: int, stage: int) -> None:
         with self.db.tx() as c:
             c.execute(
@@ -184,6 +196,15 @@ class ProgressTracker:
             (profile_id, stage),
         )
         return {r["item_id"]: r["mastery"] for r in rows}
+
+    def reset(self, profile_id: int) -> None:
+        """Clear one child's progress, rewards and history."""
+        with self.db.tx() as c:
+            for table in ("progress", "stage_state", "rewards", "events"):
+                c.execute(f"DELETE FROM {table} WHERE profile_id=?", (profile_id,))
+            c.execute("UPDATE stars SET total=0 WHERE profile_id=?", (profile_id,))
+            c.execute("INSERT INTO stage_state(profile_id, stage, unlocked) VALUES (?, 1, 1)",
+                      (profile_id,))
 
     def overall_percent(self, profile_id: int) -> int:
         summaries = self.all_summaries(profile_id)

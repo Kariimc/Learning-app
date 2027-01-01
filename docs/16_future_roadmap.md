@@ -6,9 +6,8 @@ an existing extensibility seam (see [`docs/15`](15_technical_design.md)).
 ## Near-term (content & polish)
 - **More content packs:** vowel teams, consonant digraphs (sh/ch/th), blends
   (st/cr), word families, more sight-word levels, more storybooks. *(JSON only.)*
-- **Production art & voice packs** replacing placeholders (`docs/06`, `docs/08`).
-  *(In progress: AI-generated mascot portraits + app icon ship via
-  `scripts/fetch_assets.py`; the `Mascot` widget already renders them.)*
+- **More production art & voice clips** (`docs/06`, `docs/08`) so the curriculum
+  can grow beyond the items that currently have a plush cutout and a recording.
 - **Reduce-motion & high-contrast** accessibility toggles in the parent
   dashboard.
 - ✅ **Letter tracing activities** — guided finger-trace of letter strokes with

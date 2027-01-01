@@ -45,8 +45,8 @@ Stage 5  SENTENCE READING     ──►  Stage 6  STORY READING
   reading success. Beginning/ending sounds, rhyming families, sound blending.
 - **Content:** 12 CVC words, each split into phonemes with per-phoneme sounds and
   rhyme families.
-- **Activity:** tap each sound left-to-right (`c-a-t`), watch them blend, then
-  pick the matching picture.
+- **Activity:** blend the sounds left-to-right (`c-a-t`), build the word from
+  letter tiles, or match a beginning sound to a picture.
 - **Mastery skill:** orally blend phonemes into a word and map it to meaning.
 
 ### Stage 4 — Word Reading (Word Town)
@@ -70,7 +70,7 @@ Stage 5  SENTENCE READING     ──►  Stage 6  STORY READING
 - **Content:** very short multi-page interactive storybooks with one tappable
   object per page.
 - **Activity:** read-along with word highlighting and character voices; turn
-  pages; finish the book.
+  pages; match the story sentence to a picture; finish the book.
 - **Mastery skill:** read a short book start-to-finish with support fading.
 
 ## Skill scaffolding within every activity

@@ -16,7 +16,7 @@ from typing import Callable, Optional
 
 from kivy.animation import Animation
 from kivy.graphics import (Color, Ellipse, Line, PopMatrix, PushMatrix,
-                            RoundedRectangle, Scale, Triangle)
+                            Rectangle, RoundedRectangle, Scale, Triangle)
 from kivy.metrics import dp
 from kivy.properties import ListProperty, NumericProperty, StringProperty
 from kivy.uix.behaviors import ButtonBehavior
@@ -78,12 +78,13 @@ class Icon(Widget):
              width=w * 0.8, cap="round", joint="round")
 
     def _icon_speaker(self, cx, cy, s, w):
-        Line(points=[cx - s * 0.42, cy - s * 0.14, cx - s * 0.22, cy - s * 0.14,
-                     cx - s * 0.02, cy - s * 0.34, cx - s * 0.02, cy + s * 0.34,
-                     cx - s * 0.22, cy + s * 0.14, cx - s * 0.42, cy + s * 0.14],
-             width=w, cap="round", joint="round", close=True)
+        RoundedRectangle(pos=(cx - s * 0.46, cy - s * 0.16), size=(s * 0.24, s * 0.32),
+                         radius=[dp(3)])
+        Triangle(points=[cx - s * 0.34, cy, cx - s * 0.02, cy + s * 0.38,
+                         cx - s * 0.02, cy - s * 0.38])
+        # Kivy measures arc angles clockwise from twelve o'clock.
         for i in range(2):
-            Line(circle=(cx + s * 0.12, cy, s * (0.2 + i * 0.16), -55, 55),
+            Line(circle=(cx + s * 0.02, cy, s * (0.2 + i * 0.2), 45, 135),
                  width=w * 0.8, cap="round")
 
     def _icon_play(self, cx, cy, s, w):
@@ -103,7 +104,7 @@ class Icon(Widget):
     def _icon_lock(self, cx, cy, s, w):
         Line(rounded_rectangle=(cx - s * 0.3, cy - s * 0.4, s * 0.6, s * 0.5, dp(6)),
              width=w, cap="round", joint="round")
-        Line(circle=(cx, cy + s * 0.12, s * 0.22, 0, 180), width=w, cap="round")
+        Line(circle=(cx, cy + s * 0.1, s * 0.2, -90, 90), width=w, cap="round")
         Ellipse(pos=(cx - s * 0.06, cy - s * 0.2), size=(s * 0.12, s * 0.12))
 
     def _icon_pencil(self, cx, cy, s, w):
@@ -134,6 +135,10 @@ class Icon(Widget):
             pts += [cx + rad * math.cos(ang), cy + rad * math.sin(ang)]
         Line(points=pts + pts[:2], width=w, cap="round", joint="round")
 
+    def _icon_plus(self, cx, cy, s, w):
+        Line(points=[cx - s * 0.36, cy, cx + s * 0.36, cy], width=w * 1.3, cap="round")
+        Line(points=[cx, cy - s * 0.36, cx, cy + s * 0.36], width=w * 1.3, cap="round")
+
     def _icon_adult(self, cx, cy, s, w):
         Line(circle=(cx, cy + s * 0.22, s * 0.18), width=w, cap="round")
         Line(points=[cx - s * 0.3, cy - s * 0.4, cx - s * 0.24, cy - s * 0.06,
@@ -141,8 +146,19 @@ class Icon(Widget):
              width=w, cap="round", joint="round")
 
 
+def _disc_for(color):
+    r, g, b = color[:3]
+    if g > r and g > b:
+        return "disc_mint"
+    if r > 0.8 and g < 0.6:
+        return "disc_coral"
+    if r > 0.8 and g > 0.6 and b < 0.5:
+        return "disc_gold"
+    return "disc_cream"
+
+
 class IconButton(ButtonBehavior, Widget):
-    """Chunky rounded button showing a vector icon. Bounces + plays sfx on tap."""
+    """Round felt button showing a vector icon. Bounces + plays sfx on tap."""
 
     icon      = StringProperty("back")
     bg_color  = ListProperty(list(config.PALETTE["cream"]))
@@ -157,45 +173,44 @@ class IconButton(ButtonBehavior, Widget):
         if self.size_hint == (1, 1):
             self.size_hint = (None, None)
             self.size = (theme.touch_size(), theme.touch_size())
-        # canvas.before: PushMatrix + Scale wraps the bg drawing AND the child
-        # Icon widget (canvas.after PopMatrix fires after children in Kivy).
         with self.canvas.before:
             PushMatrix()
             self._gscale = Scale(x=1, y=1, z=1)
             self._shadow_c = Color(*config.PALETTE["shadow"])
-            self._shadow = RoundedRectangle(radius=[self.radius])
-            self._bg_c = Color(*self.bg_color)
-            self._bg = RoundedRectangle(radius=[self.radius])
+            self._shadow = Ellipse()
+            self._bg_c = Color(1, 1, 1, 1)
+            self._bg = Rectangle()
         with self.canvas.after:
             PopMatrix()
-        # Child Icon draws its own canvas co-located with this button.
         self._icon = Icon(name=self.icon, color=self.icon_color)
         self.add_widget(self._icon)
-        self.bind(pos=self._sync, size=self._sync, bg_color=self._recolor,
+        self._recolor()
+        self.bind(x=self._sync, y=self._sync, size=self._sync, bg_color=self._recolor,
                   icon=lambda *_: setattr(self._icon, "name", self.icon),
                   icon_color=lambda *_: setattr(self._icon, "color", self.icon_color),
                   _bounce=self._update_scale, center=self._update_scale)
+        self._sync()
 
     def _sync(self, *_):
-        off = dp(4)
-        self._shadow.pos = (self.x, self.y - off)
-        self._shadow.size = self.size
-        self._shadow.radius = [self.radius]
-        self._bg.pos = self.pos
-        self._bg.size = self.size
-        self._bg.radius = [self.radius]
-        # Icon exactly fills the button so Icon._box() centres the drawing.
-        self._icon.pos = self.pos
-        self._icon.size = self.size
+        side = min(self.width, self.height)
+        x, y = self.x + (self.width - side) / 2, self.y + (self.height - side) / 2
+        self._shadow.pos = (x + side * 0.04, y - dp(3))
+        self._shadow.size = (side * 0.92, side * 0.92)
+        self._bg.pos = (x, y)
+        self._bg.size = (side, side)
+        self._icon.pos = (x + side * 0.08, y + side * 0.08)
+        self._icon.size = (side * 0.84, side * 0.84)
         self._update_scale()
 
     def _recolor(self, *_):
-        self._bg_c.rgba = self.bg_color
+        from .assets import ui_image
+        from kivy.core.image import Image as CoreImage
+        self._bg.texture = CoreImage(ui_image(_disc_for(self.bg_color)), mipmap=True).texture
 
     def _update_scale(self, *_):
         self._gscale.x = self._bounce
         self._gscale.y = self._bounce
-        self._gscale.origin = (self.center_x, self.center_y, 0)
+        self._gscale.origin = (self.x + self.width / 2, self.y + self.height / 2, 0)
 
     def on_press(self):
         a = app()
@@ -206,7 +221,7 @@ class IconButton(ButtonBehavior, Widget):
 
     def on_release(self):
         Animation.cancel_all(self, "_bounce")
-        (Animation(_bounce=1.12, d=0.1, t="out_quad") +
+        (Animation(_bounce=1.1, d=0.1, t="out_quad") +
          Animation(_bounce=1.0, d=0.14, t="out_bounce")).start(self)
         if self._on_tap:
             self._on_tap(self)

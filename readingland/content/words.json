@@ -69,12 +69,157 @@
    "narration": "bird"
   },
   {
+   "id": "hat",
+   "label": "hat",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#2E9BD6",
+   "narration": "hat"
+  },
+  {
+   "id": "goat",
+   "label": "goat",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#7AC74F",
+   "narration": "goat"
+  },
+  {
+   "id": "egg",
+   "label": "egg",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#9B5DE5",
+   "narration": "egg"
+  },
+  {
+   "id": "apple",
+   "label": "apple",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FF6B6B",
+   "narration": "apple"
+  },
+  {
+   "id": "rabbit",
+   "label": "rabbit",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FF8FB1",
+   "narration": "rabbit"
+  },
+  {
+   "id": "cow",
+   "label": "cow",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#C8763C",
+   "narration": "cow"
+  },
+  {
+   "id": "duck",
+   "label": "duck",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FFD23F",
+   "narration": "duck"
+  },
+  {
+   "id": "frog",
+   "label": "frog",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#7AC74F",
+   "narration": "frog"
+  },
+  {
+   "id": "pig",
+   "label": "pig",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FF8FB1",
+   "narration": "pig"
+  },
+  {
+   "id": "fox",
+   "label": "fox",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FF9F1C",
+   "narration": "fox"
+  },
+  {
+   "id": "moon",
+   "label": "moon",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#9B5DE5",
+   "narration": "moon"
+  },
+  {
+   "id": "cup",
+   "label": "cup",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "cup"
+  },
+  {
+   "id": "bus",
+   "label": "bus",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FFD23F",
+   "narration": "bus"
+  },
+  {
+   "id": "van",
+   "label": "van",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#3DDC97",
+   "narration": "van"
+  },
+  {
+   "id": "kite",
+   "label": "kite",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "kite"
+  },
+  {
+   "id": "lion",
+   "label": "lion",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FF9F1C",
+   "narration": "lion"
+  },
+  {
+   "id": "bed",
+   "label": "bed",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#9B5DE5",
+   "narration": "bed"
+  },
+  {
+   "id": "mat",
+   "label": "mat",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FF8FB1",
+   "narration": "mat"
+  },
+  {
    "id": "run",
    "label": "run",
    "kind": "verb",
    "emoji": "",
    "color": "#FF6B6B",
-   "narration": "run"
+   "narration": "run",
+   "icon": "dog"
   },
   {
    "id": "jump",
@@ -82,7 +227,8 @@
    "kind": "verb",
    "emoji": "",
    "color": "#9B5DE5",
-   "narration": "jump"
+   "narration": "jump",
+   "icon": "goat"
   },
   {
    "id": "fly",
@@ -90,7 +236,8 @@
    "kind": "verb",
    "emoji": "",
    "color": "#5DC1F0",
-   "narration": "fly"
+   "narration": "fly",
+   "icon": "bird"
   },
   {
    "id": "look",
@@ -98,7 +245,8 @@
    "kind": "verb",
    "emoji": "",
    "color": "#FF9F1C",
-   "narration": "look"
+   "narration": "look",
+   "icon": "reading_rabbit"
   },
   {
    "id": "play",
@@ -106,7 +254,8 @@
    "kind": "verb",
    "emoji": "",
    "color": "#3DDC97",
-   "narration": "play"
+   "narration": "play",
+   "icon": "ball"
   },
   {
    "id": "the",
@@ -162,7 +311,144 @@
    "kind": "sight",
    "emoji": "",
    "color": "#FF9F1C",
-   "narration": "happy"
+   "narration": "happy",
+   "icon": "heart"
+  },
+  {
+   "id": "jam",
+   "label": "jam",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FF6B6B",
+   "narration": "jam"
+  },
+  {
+   "id": "map",
+   "label": "map",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#2E9BD6",
+   "narration": "map"
+  },
+  {
+   "id": "net",
+   "label": "net",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#7AC74F",
+   "narration": "net"
+  },
+  {
+   "id": "log",
+   "label": "log",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#C8763C",
+   "narration": "log"
+  },
+  {
+   "id": "car",
+   "label": "car",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FF6B6B",
+   "narration": "car"
+  },
+  {
+   "id": "on",
+   "label": "on",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#9B5DE5",
+   "narration": "on"
+  },
+  {
+   "id": "up",
+   "label": "up",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#FFD23F",
+   "narration": "up"
+  },
+  {
+   "id": "big",
+   "label": "big",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#FF9F1C",
+   "narration": "big"
+  },
+  {
+   "id": "he",
+   "label": "he",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "he"
+  },
+  {
+   "id": "she",
+   "label": "she",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#FF8FB1",
+   "narration": "she"
+  },
+  {
+   "id": "we",
+   "label": "we",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#3DDC97",
+   "narration": "we"
+  },
+  {
+   "id": "to",
+   "label": "to",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#2E9BD6",
+   "narration": "to"
+  },
+  {
+   "id": "my",
+   "label": "my",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#9B5DE5",
+   "narration": "my"
+  },
+  {
+   "id": "me",
+   "label": "me",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#FF6B6B",
+   "narration": "me"
+  },
+  {
+   "id": "you",
+   "label": "you",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#FFD23F",
+   "narration": "you"
+  },
+  {
+   "id": "in",
+   "label": "in",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#7AC74F",
+   "narration": "in"
+  },
+  {
+   "id": "and",
+   "label": "and",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "and"
   }
  ]
 }

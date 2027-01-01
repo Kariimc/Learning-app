@@ -21,6 +21,7 @@ question.
 | Items mastered | e.g. 23 / 89 |
 | Day streak 🔥 | consecutive active days |
 | Time (7 days) | from `session` events (≈ engaged minutes) |
+| Practice next | first open land that still has unmastered items |
 
 ### Progress by land
 A chunky progress bar per stage (Look & Learn → Story Sky) showing
@@ -34,8 +35,12 @@ parent can see what was practiced and how it went.
 ### Settings / management
 - **Sound On/Off** (`AudioManager.enabled`).
 - **Switch child** (back to profile select).
-- (Extensible: rename/delete profile, reduce-motion, daily-goal size, reset
-  progress — all backed by existing `ProfileManager` / `config` hooks.)
+- **Calm motion** (per child: stills the sky and islands and trims celebrations).
+- **Daily goal** (per child: 3, 5, 10 or 15 activities).
+- **Lands open through** lets a parent place a child who already knows earlier
+  skills. It opens every land up to the chosen one and does not lock later lands.
+- **Rename child**, **Reset progress** and **Remove child**, each behind a
+  confirmation dialog.
 
 ## Privacy & analytics philosophy
 - **100% on-device.** Every number is computed locally from the SQLite event log;

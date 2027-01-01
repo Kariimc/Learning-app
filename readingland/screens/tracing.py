@@ -12,19 +12,17 @@ from __future__ import annotations
 
 from typing import Callable, List, Optional
 
-from kivy.animation import Animation
 from kivy.clock import Clock
 from kivy.graphics import Color, Ellipse, Line
 from kivy.metrics import dp
-from kivy.uix.label import Label
+from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.widget import Widget
 
 from .. import config
 from ..core import tracing
 from ..core.content import ContentItem
-from ..ui import particles, theme
-from ..ui.icons import IconButton
-from ..ui.widgets import ChunkyProgressBar, GlyphTile, Mascot
+from ..ui import theme
+from ..ui.widgets import Bubble, GlyphTile, RoundedCard
 from .base import BaseScreen, app
 
 
@@ -72,12 +70,12 @@ class TracingCanvas(Widget):
             return
         with self.canvas:
             # Faint full-letter guide (all strokes, dotted look via thin line).
-            Color(*config.PALETTE["ink"][:3], 0.18)
+            Color(*config.PALETTE["ink"][:3], 0.16)
             for stroke in self._strokes:
                 pts = []
                 for p in stroke:
                     pts.extend(self._to_px(p))
-                Line(points=pts, width=dp(9), cap="round", joint="round")
+                Line(points=pts, width=dp(14), cap="round", joint="round")
 
             # Already-completed strokes in bright colour.
             Color(*self.glyph_color)
@@ -85,7 +83,7 @@ class TracingCanvas(Widget):
                 pts = []
                 for p in done:
                     pts.extend(self._to_px(p))
-                Line(points=pts, width=dp(10), cap="round", joint="round")
+                Line(points=pts, width=dp(14), cap="round", joint="round")
 
             # Current stroke: traced-so-far portion bright.
             if self._ci < len(self._strokes):
@@ -95,7 +93,7 @@ class TracingCanvas(Widget):
                     pts.extend(self._to_px(p))
                 if len(pts) >= 4:
                     Color(*self.glyph_color)
-                    Line(points=pts, width=dp(10), cap="round", joint="round")
+                    Line(points=pts, width=dp(14), cap="round", joint="round")
                 # Green start dot at the next point to touch.
                 nxt = cur[min(self._pi, len(cur) - 1)]
                 cx, cy = self._to_px(nxt)
@@ -207,42 +205,26 @@ class TracingScreen(BaseScreen):
         super().__init__(**kwargs)
 
     def build(self):
-        self.bg_top = config.PALETTE["tangerine"]
-        char = app().content.character(self.GUIDE) if app() else {"id": self.GUIDE}
-        self.mascot = Mascot(char=char, size_hint=(None, None), size=(dp(120), dp(150)),
-                             pos_hint={"x": 0.02, "y": 0.04})
-        self.content.add_widget(self.mascot)
+        stage = self.stage_frame(self.GUIDE, config.PALETTE["tangerine"],
+                                 on_replay=self._speak)
+        row = BoxLayout(spacing=dp(20))
+        self.board = RoundedCard(padding=dp(28))
+        self.canvas_widget = TracingCanvas(on_complete=self._on_done)
+        self.board.add_widget(self.canvas_widget)
+        row.add_widget(self.board)
+        side = BoxLayout(orientation="vertical", size_hint_x=0.32, spacing=dp(16))
+        self.ref = GlyphTile(glyph="", emoji="", on_tap=lambda *_: self._speak())
+        side.add_widget(self.ref)
+        self.word_lbl = Bubble("", font_size=dp(30), size_hint_y=0.25)
+        side.add_widget(self.word_lbl)
+        row.add_widget(side)
+        stage.add_widget(row)
+        self.finish_stage()
 
-        self.prompt_lbl = Label(text="", font_size=theme.FONT_TITLE, bold=True,
-                                color=config.PALETTE["cream"], size_hint=(0.8, None),
-                                height=dp(60), pos_hint={"center_x": 0.5, "top": 0.93})
-        self.content.add_widget(self.prompt_lbl)
-
-        # Reference tile (small) showing the letter + example word picture.
-        self.ref = GlyphTile(glyph="", emoji="", size_hint=(None, None),
-                             size=(dp(120), dp(150)), pos_hint={"right": 0.97, "top": 0.9})
-        self.ref.bg_color = list(config.PALETTE["cream"])
-        self.content.add_widget(self.ref)
-
-        self.canvas_widget = TracingCanvas(on_complete=self._on_done,
-                                           size_hint=(0.7, 0.62),
-                                           pos_hint={"center_x": 0.5, "y": 0.16})
-        self.content.add_widget(self.canvas_widget)
-
-        self.replay = IconButton(icon="speaker", on_tap=lambda *_: self._speak(),
-                                 size_hint=(None, None), size=(dp(80), dp(80)),
-                                 pos_hint={"x": 0.02, "top": 0.9},
-                                 bg_color=list(config.PALETTE["sun"]),
-                                 icon_color=list(config.PALETTE["ink"]))
-        self.content.add_widget(self.replay)
-
-        self.progress = ChunkyProgressBar(size_hint=(0.9, None), height=dp(22),
-                                          pos_hint={"center_x": 0.5, "y": 0.05})
-        self.progress.bar_color = list(config.PALETTE["tangerine"])
-        self.content.add_widget(self.progress)
-
-    def on_back(self):
-        app().go("home")
+    def on_pre_leave(self, *args):
+        if self.canvas_widget._demo_ev:
+            self.canvas_widget._demo_ev.cancel()
+        super().on_pre_leave(*args)
 
     def refresh(self):
         if not app() or not app().session.profile:
@@ -252,6 +234,7 @@ class TracingScreen(BaseScreen):
         self._next_letter()
 
     def _next_letter(self):
+        from ..ui.assets import content_icon
         session = app().session
         # Only pick letters we have stroke data for.
         item = session.next_item(self.STAGE, exclude=self._target.id if self._target else None)
@@ -262,27 +245,26 @@ class TracingScreen(BaseScreen):
         if not item:
             return
         self._target = item
-        color = list(config.hex_rgba(item.color)) if item.color else list(config.PALETTE["tangerine"])
+        color = list(theme.readable(config.hex_rgba(item.color))) if item.color \
+            else list(config.PALETTE["tangerine"])
+        word = item.data.get("word", "")
+        self.ref.image = content_icon(word.lower()) or ""
         self.ref.glyph = item.label
-        self.ref.emoji = ""   # the big letter is the reference - no emoji
         self.ref.glyph_color = color
+        self.word_lbl.label.text = word
         self.canvas_widget.load(item.label, color)
         self.prompt_lbl.text = f"Trace the letter {item.label}!"
-        Clock.schedule_once(lambda dt: self._speak(), 0.4)
+        self.later(self._speak, 0.4)
 
     def _speak(self):
         if self._target:
             word = self._target.data.get("word", "")
             self.mascot.say(f"Trace the letter {self._target.label}. {self._target.label} is for {word}.",
-                            key=self._target.id)
+                            key=f"letter_{self._target.id.lower()}")
 
     def _on_done(self):
         outcome = app().session.answer(self.STAGE, self._target, True)
-        self.mascot.react()
-        self.mascot.say(f"You traced {self._target.label}! {outcome.encouragement}")
-        self.star_counter.bump(outcome.result.stars_awarded)
-        self.progress.value = app().session.stage_summary(self.STAGE).ratio
-        self.celebrate(big=outcome.celebrate)
-        if not outcome.celebrate:
-            particles.star_pop(self.effects, self.canvas_widget.center)
-        Clock.schedule_once(lambda dt: self._next_letter(), 1.9)
+        self.mascot.say(outcome.encouragement, key=outcome.encouragement_key)
+        self.prompt_lbl.text = outcome.encouragement
+        self.feedback(outcome, self.ref, self.STAGE)
+        self.later(self._next_letter, 2.2)

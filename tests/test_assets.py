@@ -81,7 +81,8 @@ def test_no_fallback_possible_anywhere():
     assert config.ALLOW_TTS_FALLBACK is False
 
     for fname, needs_icon in (("stage1_visual", True), ("phonics", True),
-                              ("words", False), ("sentences", False)):
+                              ("words", False), ("sentences", False),
+                              ("alphabet", False)):
         data = json.load(open(os.path.join("readingland", "content", fname + ".json")))
         for it in data["items"]:
             assert not it.get("emoji"), f"{fname}:{it['id']} still carries emoji"
@@ -99,10 +100,31 @@ def test_no_fallback_possible_anywhere():
                     f"sentence word '{w}' has no Mabel recording"
 
     # Stage-1 words + all letters are recorded.
-    for k in ("cat", "dog", "fish", "bird", "ball", "star"):
-        assert am.voice_path(k)
+    stage1 = json.load(open("readingland/content/stage1_visual.json"))
+    for it in stage1["items"]:
+        assert am.voice_path(it["label"].lower()), f"stage 1 '{it['label']}' has no recording"
+        assert content_icon(it["id"]), f"stage 1 '{it['id']}' has no cutout"
     for c in "abcdefghijklmnopqrstuvwxyz":
         assert am.voice_path(f"letter_{c}")
+    # Alphabet example words resolve to real cutouts, including Yo-yo.
+    alpha = json.load(open("readingland/content/alphabet.json"))
+    for it in alpha["items"]:
+        assert not it.get("emoji"), it["id"]
+        assert content_icon(it["word"].lower()), f"letter {it['id']} word has no cutout"
+    # Story pages are fully recorded, word by word, and taps use recorded words.
+    stories = json.load(open("readingland/content/stories.json"))
+    for book in stories["items"]:
+        assert not book.get("emoji"), book["id"]
+        for page in book["pages"]:
+            for w in page["words"]:
+                w = w.strip(".!,").lower()
+                if w:
+                    assert am.word_path(w), f"{book['id']} word '{w}' has no recording"
+            says = (page.get("interactive") or {}).get("tap_says", "")
+            for w in says.split():
+                w = w.strip(".!,").lower()
+                if w:
+                    assert am.word_path(w), f"{book['id']} tap '{w}' has no recording"
 
 
 def test_rewards_catalogue_uses_real_art():
