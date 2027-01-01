@@ -1,7 +1,8 @@
 # 10 · Mobile Deployment
 
-Target platforms: **Android tablets, iPads, touchscreen PCs**. The app is fully
-offline — no backend to deploy, no network permission requested.
+Target platforms: **Android tablets, iPads, touchscreen PCs**. Lessons and
+recordings ship in the app. The Android read-aloud check asks for the microphone,
+and for internet only when the tablet has no offline speech pack.
 
 ## Desktop (dev / touchscreen PC)
 ```bash
@@ -56,7 +57,7 @@ open ReadingLand-ios/ReadingLand.xcodeproj
 In Xcode: set the bundle id, signing team, **landscape** orientation, iPad
 device family, then build to a device/simulator. Submit via App Store Connect
 (category: Education / Kids). Use the iOS native `AVSpeechSynthesizer` path for
-TTS fallback (recorded packs preferred).
+recorded packs only. Text-to-speech stays off.
 
 ## Asset bundling
 `buildozer.spec` includes `json, png, jpg, ogg, wav, mp3, ttf, otf, atlas` and

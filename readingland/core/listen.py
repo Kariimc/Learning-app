@@ -159,7 +159,8 @@ def transcribe_wav(path: str) -> Optional[str]:
         return None
 
 
-def _listen_android(seconds: float) -> Optional[str]:
+def _listen_android(seconds: float, prefer_offline: bool = True,
+                    on_partial=None) -> Optional[str]:
     """Use the tablet's own speech recognizer. Returns None if it cannot listen."""
     try:
         from jnius import autoclass, PythonJavaClass, java_method, cast
@@ -214,7 +215,12 @@ def _listen_android(seconds: float) -> Optional[str]:
 
         @java_method("(Landroid/os/Bundle;)V")
         def onPartialResults(self, partialResults):
-            pass
+            matches = partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+            if matches and matches.size() > 0:
+                text = matches.get(0)
+                result["partial"] = text
+                if on_partial and text:
+                    on_partial(text)
 
         @java_method("(ILandroid/os/Bundle;)V")
         def onEvent(self, eventType, params):
@@ -233,7 +239,9 @@ def _listen_android(seconds: float) -> Optional[str]:
                         RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.US.toString())
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-        intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, True)
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, True)
+        if prefer_offline:
+            intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, True)
         recognizer.startListening(intent)
         result["recognizer"] = recognizer
 
@@ -267,13 +275,81 @@ def _listen_android(seconds: float) -> Optional[str]:
     return text.strip() if text else None
 
 
-def listen_once(seconds: float = 8.0) -> Optional[str]:
+def _listen_ios(seconds: float) -> Optional[str]:
+    """Listen with the iPad speech recognizer. Returns None if it cannot listen."""
+    try:
+        from pyobjus import autoclass
+        from pyobjus.dylib_manager import load_framework
+        load_framework("/System/Library/Frameworks/Speech.framework")
+        load_framework("/System/Library/Frameworks/AVFoundation.framework")
+    except Exception:
+        return None
+    try:
+        import time
+        SFSpeechRecognizer = autoclass("SFSpeechRecognizer")
+        SFSpeechAudioBufferRecognitionRequest = autoclass("SFSpeechAudioBufferRecognitionRequest")
+        AVAudioEngine = autoclass("AVAudioEngine")
+        NSLocale = autoclass("NSLocale")
+        recognizer = SFSpeechRecognizer.alloc().initWithLocale_(
+            NSLocale.alloc().initWithLocaleIdentifier_("en-US"))
+        if recognizer is None or not recognizer.isAvailable():
+            return None
+        engine = AVAudioEngine.alloc().init()
+        request = SFSpeechAudioBufferRecognitionRequest.alloc().init()
+        request.setShouldReportPartialResults_(True)
+        heard = {"text": None, "done": False}
+
+        def handler(result, error):
+            if result is not None:
+                heard["text"] = result.bestTranscription().formattedString()
+                if result.isFinal():
+                    heard["done"] = True
+            if error is not None:
+                heard["done"] = True
+
+        task = recognizer.recognitionTaskWithRequest_resultHandler_(request, handler)
+        node = engine.inputNode()
+        fmt = node.outputFormatForBus_(0)
+
+        def tap(buffer, when):
+            request.appendAudioPCMBuffer_(buffer)
+
+        node.installTapOnBus_bufferSize_format_block_(0, 1024, fmt, tap)
+        engine.prepare()
+        engine.startAndReturnError_(None)
+        deadline = time.time() + seconds
+        while not heard["done"] and time.time() < deadline:
+            time.sleep(0.1)
+        try:
+            node.removeTapOnBus_(0)
+            engine.stop()
+            request.endAudio()
+            if task is not None:
+                task.cancel()
+        except Exception:
+            pass
+        text = heard.get("text")
+        return text.strip() if text else None
+    except Exception:
+        return None
+
+
+def listen_once(seconds: float = 8.0, on_partial=None) -> Optional[str]:
     try:
         from kivy.utils import platform
     except Exception:
         platform = "linux"
     if platform == "android":
-        return _listen_android(seconds)
+        import time
+        started = time.time()
+        text = _listen_android(seconds, prefer_offline=True, on_partial=on_partial)
+        # Some tablets have no offline speech pack. If the offline try fails
+        # straight away, listen again with the tablet's normal recognizer.
+        if not text and time.time() - started < 2.5:
+            text = _listen_android(seconds, prefer_offline=False, on_partial=on_partial)
+        return text
+    if platform == "ios":
+        return _listen_ios(seconds)
     path = record_wav(seconds)
     if not path:
         return None
@@ -301,13 +377,19 @@ def mic_allowed() -> bool:
         return True
 
 
-def request_mic() -> None:
-    """Ask for the microphone. The child taps the mic again after allowing it."""
+def request_mic(on_done=None) -> None:
+    """Ask for the microphone. ``on_done`` runs after the grown-up answers."""
     try:
         from android.permissions import Permission, request_permissions
-        request_permissions([Permission.RECORD_AUDIO])
+
+        def _answered(*_args):
+            if on_done:
+                on_done()
+
+        request_permissions([Permission.RECORD_AUDIO], _answered)
     except Exception:
-        pass
+        if on_done:
+            on_done()
 
 
 def listener_ready() -> bool:
@@ -318,7 +400,15 @@ def listener_ready() -> bool:
         platform = "linux"
     if platform == "android":
         try:
-            from jnius import autoclass  # noqa: F401
+            from jnius import autoclass
+            activity = autoclass("org.kivy.android.PythonActivity").mActivity
+            recognizer = autoclass("android.speech.SpeechRecognizer")
+            return bool(recognizer.isRecognitionAvailable(activity))
+        except Exception:
+            return False
+    if platform == "ios":
+        try:
+            from pyobjus import autoclass  # noqa: F401
             return True
         except Exception:
             return False

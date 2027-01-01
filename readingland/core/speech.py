@@ -73,15 +73,4 @@ def score_reading(expected: str, heard: str) -> ReadingScore:
             matched.extend(want[i1:i2])
         elif tag in ("replace", "delete"):
             missed.extend(want[i1:i2])
-    # A close child pronunciation of the last sound still counts: sing / sings.
-    rescued = []
-    still = []
-    heard_set = set(normalized)
-    for word in missed:
-        stem = word[:-1] if word.endswith("s") and len(word) > 3 else ""
-        if stem and stem in heard_set and stem not in want:
-            rescued.append(word)
-        else:
-            still.append(word)
-    matched.extend(rescued)
-    return ReadingScore(expected=want, heard=normalized, matched=matched, missed=still)
+    return ReadingScore(expected=want, heard=normalized, matched=matched, missed=missed)

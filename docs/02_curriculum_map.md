@@ -43,9 +43,10 @@ Stage 5  SENTENCE READING     ──►  Stage 6  STORY READING
 ### Stage 3 — Phonics Foundations (Sound Forest)
 - **Goal:** **phonemic awareness + blending** — the single biggest predictor of
   reading success. Beginning/ending sounds, rhyming families, sound blending.
-- **Content:** CVC words, then digraphs (`sh`, `ch`) and vowel teams
-  (`ee`, `oa`) in words such as sheep, ship, fish, shell, chick, bee, and boat,
-  each split into phonemes with per-phoneme sounds and rhyme families.
+- **Content:** CVC words, then digraphs (`sh`, `ch`, `th`) and vowel teams
+  (`ee`, `oa`, `ai`, `ay`) plus `ng`, in words such as sheep, ship, fish, shell,
+  chick, bath, bee, boat, rain, play, and sings, each split into phonemes with
+  per-phoneme sounds and rhyme families.
 - **Activity:** blend the sounds left-to-right (`c-a-t`, then `sh-ee-p`), build
   the word from letter tiles, or match a beginning sound to a picture.
 - **Mastery skill:** orally blend phonemes into a word and map it to meaning.
@@ -60,7 +61,7 @@ Stage 5  SENTENCE READING     ──►  Stage 6  STORY READING
 ### Stage 5 — Sentence Reading (Sentence River)
 - **Goal:** fluency, left-to-right tracking, word-by-word reading, basic syntax.
 - **Content:** simple sentences built **only from words the child has met**
-  ("The cat runs.", "The bird can fly.").
+  ("The cat runs.", "I see a bird.").
 - **Activity:** karaoke read-along — each word highlights as it's spoken — then
   the child can read the sentence aloud for a spoken check, and match the
   sentence to a picture.

@@ -2,7 +2,7 @@
  "id": "phonics",
  "title": "Sound Forest",
  "stage": 3,
- "description": "CVC words, then digraphs, vowel teams, and ng. The child blends, builds, and matches beginning sounds.",
+ "description": "CVC words, then digraphs, vowel teams, th, ng, ar, and ir. The child blends, builds, and matches beginning sounds.",
  "items": [
   {
    "id": "cat",
@@ -108,26 +108,6 @@
    "narration": "juh, ah, mmm. jam!"
   },
   {
-   "id": "car",
-   "label": "car",
-   "phonemes": [
-    "c",
-    "a",
-    "r"
-   ],
-   "sounds": [
-    "kuh",
-    "ah",
-    "rrr"
-   ],
-   "emoji": "",
-   "color": "#FF6B6B",
-   "rhymes": [
-    "star"
-   ],
-   "narration": "kuh, ah, rrr. car!"
-  },
-  {
    "id": "bed",
    "label": "bed",
    "phonemes": [
@@ -177,7 +157,7 @@
    ],
    "sounds": [
     "duh",
-    "oh",
+    "o",
     "guh"
    ],
    "emoji": "",
@@ -185,7 +165,7 @@
    "rhymes": [
     "log"
    ],
-   "narration": "duh, oh, guh. dog!"
+   "narration": "duh, o, guh. dog!"
   },
   {
    "id": "sun",
@@ -317,9 +297,7 @@
    ],
    "emoji": "",
    "color": "#FF8FB1",
-   "rhymes": [
-    "bell"
-   ],
+   "rhymes": [],
    "narration": "sh, eh, lll. shell!"
   },
   {
@@ -346,6 +324,29 @@
     "ship"
    ],
    "narration": "ch, ih, kuh. chick!"
+  },
+  {
+   "id": "bath",
+   "label": "bath",
+   "phonemes": [
+    "b",
+    "a",
+    "th"
+   ],
+   "graphemes": [
+    "b",
+    "a",
+    "th"
+   ],
+   "sounds": [
+    "buh",
+    "ah",
+    "th"
+   ],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "rhymes": [],
+   "narration": "buh, ah, th. bath!"
   },
   {
    "id": "sheep",
@@ -414,17 +415,30 @@
    ],
    "emoji": "",
    "color": "#5DC1F0",
-   "rhymes": [
-    "coat"
-   ],
+   "rhymes": [],
    "narration": "buh, oh, tuh. boat!"
   },
   {
    "id": "sings",
    "label": "sings",
-   "phonemes": ["s", "i", "ng", "s"],
-   "graphemes": ["s", "i", "ng", "s"],
-   "sounds": ["sss", "ih", "ng", "sss"],
+   "phonemes": [
+    "s",
+    "i",
+    "ng",
+    "s"
+   ],
+   "graphemes": [
+    "s",
+    "i",
+    "ng",
+    "s"
+   ],
+   "sounds": [
+    "sss",
+    "ih",
+    "ng",
+    "sss"
+   ],
    "emoji": "",
    "color": "#5DC1F0",
    "rhymes": [],
@@ -433,24 +447,91 @@
   {
    "id": "rain",
    "label": "rain",
-   "phonemes": ["r", "ai", "n"],
-   "graphemes": ["r", "ai", "n"],
-   "sounds": ["rrr", "ay", "nnn"],
+   "phonemes": [
+    "r",
+    "ai",
+    "n"
+   ],
+   "graphemes": [
+    "r",
+    "ai",
+    "n"
+   ],
+   "sounds": [
+    "rrr",
+    "ay",
+    "nnn"
+   ],
    "emoji": "",
    "color": "#5DC1F0",
-   "rhymes": ["play"],
+   "rhymes": [],
    "narration": "rrr, ay, nnn. rain!"
   },
   {
    "id": "play",
    "label": "play",
-   "phonemes": ["p", "l", "ay"],
-   "graphemes": ["p", "l", "ay"],
-   "sounds": ["puh", "lll", "ay"],
+   "phonemes": [
+    "p",
+    "l",
+    "ay"
+   ],
+   "graphemes": [
+    "p",
+    "l",
+    "ay"
+   ],
+   "sounds": [
+    "puh",
+    "lll",
+    "ay"
+   ],
    "emoji": "",
    "color": "#3DDC97",
-   "rhymes": ["rain"],
+   "rhymes": [],
    "narration": "puh, lll, ay. play!"
+  },
+  {
+   "id": "car",
+   "label": "car",
+   "phonemes": [
+    "c",
+    "ar"
+   ],
+   "sounds": [
+    "kuh",
+    "ar"
+   ],
+   "emoji": "",
+   "color": "#FF6B6B",
+   "rhymes": [],
+   "narration": "kuh, ar. car!",
+   "graphemes": [
+    "c",
+    "ar"
+   ]
+  },
+  {
+   "id": "bird",
+   "label": "bird",
+   "phonemes": [
+    "b",
+    "ir",
+    "d"
+   ],
+   "graphemes": [
+    "b",
+    "ir",
+    "d"
+   ],
+   "sounds": [
+    "buh",
+    "er",
+    "duh"
+   ],
+   "emoji": "",
+   "color": "#9B5DE5",
+   "rhymes": [],
+   "narration": "buh, er, duh. bird!"
   }
  ]
 }

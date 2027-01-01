@@ -3,7 +3,7 @@
 **An animated, interactive cartoon world that takes children from recognizing
 pictures all the way to reading storybooks independently.**
 
-ReadingLand is a premium-feeling, fully **offline**, monetization-free early
+ReadingLand is a premium-feeling, monetization-free early
 literacy app built in **Python + Kivy** for **Android tablets, iPads and
 touchscreen PCs**. Every screen is alive with color, characters, animation and
 narration. It is usable by a 2-year-old: large buttons, one-tap interaction, no
@@ -67,7 +67,7 @@ readingland/
 │   ├── adaptive.py    Adaptive difficulty + spaced practice
 │   ├── rewards.py     Stickers, badges, chests, daily goals
 │   ├── analytics.py   Parent-dashboard reporting
-│   ├── audio.py       Recorded narration + TTS fallback
+│   ├── audio.py       Recorded Mabel narration, with TTS turned off
 │   └── session.py     LearningSession facade (UI talks to this)
 ├── ui/          Reusable Kivy widgets, particles, sky and asset lookups
 ├── screens/     One Screen per view (splash, map, 6 stages, letter-tracing,

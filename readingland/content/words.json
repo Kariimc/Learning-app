@@ -522,6 +522,14 @@
    "color": "#5DC1F0",
    "narration": "sings",
    "icon": "bird"
+  },
+  {
+   "id": "I",
+   "label": "I",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#FFD23F",
+   "narration": "I"
   }
  ]
 }

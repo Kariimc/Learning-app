@@ -16,6 +16,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.gridlayout import GridLayout
 from kivy.uix.image import Image as KivyImage
+from kivy.uix.scrollview import ScrollView
 from kivy.uix.widget import Widget
 
 from .. import config
@@ -81,7 +82,7 @@ class _Book(ButtonBehavior, RoundedCard):
         cover = card_image(f"{book.id}_p0")
         self.add_widget(ArtPanel(cover or "", size_hint_y=0.8))
         if locked:
-            title = book.label + "  (later)"
+            title = book.label + "  (learn the sounds first)"
             self.opacity = 0.55
         else:
             title = book.label + ("  (read!)" if done else "")
@@ -119,9 +120,14 @@ class Stage6Screen(BaseScreen):
         self.content.add_widget(self.mascot)
 
         # --- Library view --- #
-        self.library = GridLayout(cols=3, spacing=dp(22), size_hint=(0.78, 0.72),
-                                  pos_hint={"right": 0.97, "center_y": 0.44})
-        self.content.add_widget(self.library)
+        self.library_scroll = ScrollView(size_hint=(0.78, 0.72),
+                                         pos_hint={"right": 0.97, "center_y": 0.44},
+                                         do_scroll_x=False, bar_width=dp(8))
+        self.library = GridLayout(cols=3, spacing=dp(22), size_hint_y=None,
+                                  row_default_height=dp(230), row_force_default=True)
+        self.library.bind(minimum_height=self.library.setter("height"))
+        self.library_scroll.add_widget(self.library)
+        self.content.add_widget(self.library_scroll)
 
         # --- Reader view (hidden until a book is opened) --- #
         self.reader = BoxLayout(orientation="horizontal", size_hint=(0.96, None),
@@ -207,6 +213,13 @@ class Stage6Screen(BaseScreen):
         self.text_box.stop()
         super().on_pre_leave(*args)
 
+    def on_touch_down(self, touch):
+        if (self.reader.parent and not self._finished
+                and self.scene_card.collide_point(*touch.pos)):
+            self._tap_toy(self.toy)
+            return True
+        return super().on_touch_down(touch)
+
     def _show_library(self):
         self.cancel_later()
         self.text_box.stop()
@@ -214,8 +227,8 @@ class Stage6Screen(BaseScreen):
             self.content.remove_widget(self.reader)
         if self.check.parent:
             self.content.remove_widget(self.check)
-        if not self.library.parent:
-            self.content.add_widget(self.library)
+        if not self.library_scroll.parent:
+            self.content.add_widget(self.library_scroll)
         if not self.mascot.parent:
             self.content.add_widget(self.mascot)
         self.title_lbl.text = self.title
@@ -223,9 +236,15 @@ class Stage6Screen(BaseScreen):
         session = app().session
         mastery = session.progress.item_mastery(session.pid, self.STAGE)
         forest = session.progress.item_mastery(session.pid, 3)
+        forest_words = {item.label.lower(): item.id for item in app().content.items(3)}
         for book in app().content.items(self.STAGE):
             done = mastery.get(book.id, 0) >= config.MASTERY_THRESHOLD
-            needs = book.data.get("needs") or []
+            needs = set(book.data.get("needs") or [])
+            for page in book.data.get("pages", []):
+                for word in page.get("text", "").replace(".", " ").replace("!", " ").replace(",", " ").split():
+                    phonics_id = forest_words.get(word.lower())
+                    if phonics_id:
+                        needs.add(phonics_id)
             locked = any(forest.get(need, 0) < config.MASTERY_THRESHOLD for need in needs)
             self.library.add_widget(_Book(book, self._make_open(book), done, locked=locked))
         self.later(lambda: self.mascot.say(NAV_LINES["greet_story"], key="greet_story"), 0.3)
@@ -241,7 +260,7 @@ class Stage6Screen(BaseScreen):
         self._book = book
         self._page = 0
         self._finished = False
-        self.content.remove_widget(self.library)
+        self.content.remove_widget(self.library_scroll)
         self.content.remove_widget(self.mascot)
         self.content.add_widget(self.reader)
         self.title_lbl.text = book.label
@@ -266,9 +285,11 @@ class Stage6Screen(BaseScreen):
         inter = page.get("interactive") or {}
         icon = inter.get("icon", "")
         src = (content_icon(icon) or ui_image(icon)) if icon else None
+        # The painting already shows the story object. A second copy in the
+        # corner made the child see two ships. Tap the painting instead.
         self.toy.source = src or ""
-        self.toy.opacity = 1 if src else 0
-        self.toy.disabled = not src
+        self.toy.opacity = 0
+        self.toy.disabled = True
         self.toy_says.opacity = 0
         self.page_text.text = f"Page {self._page + 1} of {len(pages)}"
         self.next_btn.icon = "check" if self._page == len(pages) - 1 else "next"
@@ -288,10 +309,11 @@ class Stage6Screen(BaseScreen):
             self.page_text.text = "The listening helper is not ready on this tablet."
             return
         if not mic_allowed():
-            request_mic()
-            self.page_text.text = "Ask a grown-up to allow the microphone, then tap it again."
+            self.page_text.text = "Ask a grown-up to allow the microphone."
+            request_mic(lambda: self.later(lambda: self._listen_page() if mic_allowed() else None, 0))
             return
         self._listening = True
+        self.text_box.stop()
         self._listen_expected = pages[self._page].get("text", "")
         self.page_text.text = "Read this page out loud. Tap a word to hear it."
         prompt = app().audio.voice_path("read")
@@ -310,11 +332,23 @@ class Stage6Screen(BaseScreen):
         from readingland.core.listen import listen_once
 
         def work():
-            heard = listen_once(10.0)
             from kivy.clock import Clock
+
+            def partial(text):
+                Clock.schedule_once(lambda *_: self._heard_partial(text), 0)
+
+            heard = listen_once(10.0, on_partial=partial)
             Clock.schedule_once(lambda *_: self._heard_page(expected, heard), 0)
 
         threading.Thread(target=work, daemon=True).start()
+
+    def _heard_partial(self, heard):
+        if not self._listening or not heard:
+            return
+        from readingland.core.speech import score_reading
+        expected = getattr(self, "_listen_expected", "")
+        score = score_reading(expected, heard)
+        self.text_box.mark_reading(score.matched, score.missed, final=False)
 
     def _heard_page(self, expected, heard):
         self._listening = False
@@ -330,8 +364,8 @@ class Stage6Screen(BaseScreen):
                 correct=score.passed, payload=",".join(score.missed),
             )
         if score.passed and not score.missed:
-            self.page_text.text = "You read every word!"
-            self.reader_mascot.say("You read every word!", key="ln_fantastic_reading", kind="happy")
+            self.page_text.text = "Fantastic reading!"
+            self.reader_mascot.say("Fantastic reading!", key="ln_fantastic_reading", kind="happy")
         elif score.passed:
             missed = ", ".join(score.missed[:3])
             self.page_text.text = f"Almost! Try this little word: {missed}."

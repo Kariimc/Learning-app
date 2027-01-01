@@ -623,8 +623,15 @@ class WordLine(RoundedCard):
                     return True
         return super().on_touch_down(touch)
 
-    def mark_reading(self, matched, missed):
-        """Color words the child read and words that still need another try."""
+    def mark_reading(self, matched, missed, final=True):
+        """Color words the child read and words that still need another try.
+
+        Karaoke timers are cancelled first. Otherwise a read-along that is
+        still finishing paints the scored words back to plain ink.
+        While the child is still speaking, only the words already heard turn
+        mint. Missed words turn coral after the reading ends.
+        """
+        self.stop()
         matched_left = list(matched)
         missed_left = list(missed)
         for word, lbl in zip(self.words, self.labels):
@@ -632,7 +639,7 @@ class WordLine(RoundedCard):
             if key and matched_left and key == matched_left[0]:
                 lbl.color = config.PALETTE["mint"]
                 matched_left.pop(0)
-            elif key and key in missed_left:
+            elif final and key and key in missed_left:
                 lbl.color = config.PALETTE["coral"]
                 missed_left.remove(key)
             else:

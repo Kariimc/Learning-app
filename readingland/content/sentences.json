@@ -20,18 +20,18 @@
    "icon": "dog"
   },
   {
-   "id": "s_bird_fly",
-   "label": "The bird can fly.",
+   "id": "s_see_bird",
+   "label": "I see a bird.",
    "words": [
-    "The",
+    "I",
+    "see",
+    "a",
     "bird",
-    "can",
-    "fly",
     "."
    ],
    "emoji": "",
    "color": "#5DC1F0",
-   "narration": "The bird can fly.",
+   "narration": "I see a bird.",
    "icon": "bird"
   },
   {
@@ -440,7 +440,12 @@
   {
    "id": "s_bird_sings",
    "label": "The bird sings.",
-   "words": ["The", "bird", "sings", "."],
+   "words": [
+    "The",
+    "bird",
+    "sings",
+    "."
+   ],
    "emoji": "",
    "color": "#5DC1F0",
    "narration": "The bird sings.",
@@ -449,7 +454,13 @@
   {
    "id": "s_sheep_play",
    "label": "The sheep can play.",
-   "words": ["The", "sheep", "can", "play", "."],
+   "words": [
+    "The",
+    "sheep",
+    "can",
+    "play",
+    "."
+   ],
    "emoji": "",
    "color": "#3DDC97",
    "narration": "The sheep can play.",
@@ -458,11 +469,31 @@
   {
    "id": "s_see_rain",
    "label": "I see rain.",
-   "words": ["I", "see", "rain", "."],
+   "words": [
+    "I",
+    "see",
+    "rain",
+    "."
+   ],
    "emoji": "",
    "color": "#5DC1F0",
    "narration": "I see rain.",
    "icon": "rain"
+  },
+  {
+   "id": "s_see_bath",
+   "label": "I see a bath.",
+   "words": [
+    "I",
+    "see",
+    "a",
+    "bath",
+    "."
+   ],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "I see a bath.",
+   "icon": "bath"
   }
  ]
 }

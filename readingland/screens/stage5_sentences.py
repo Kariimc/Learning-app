@@ -92,10 +92,11 @@ class Stage5Screen(BaseScreen):
             self.prompt_lbl.text = "The listening helper is not ready on this tablet."
             return
         if not mic_allowed():
-            request_mic()
-            self.prompt_lbl.text = "Ask a grown-up to allow the microphone, then tap it again."
+            self.prompt_lbl.text = "Ask a grown-up to allow the microphone."
+            request_mic(lambda: self.later(lambda: self._listen() if mic_allowed() else None, 0))
             return
         self._listening = True
+        self.sentence.stop()
         self.prompt_lbl.text = "Read the sentence out loud. Tap a word to hear it."
         prompt = app().audio.voice_path("read")
         if prompt:
@@ -112,11 +113,22 @@ class Stage5Screen(BaseScreen):
         from readingland.core.listen import listen_once
 
         def work():
-            heard = listen_once(8.0)
             from kivy.clock import Clock
+
+            def partial(text):
+                Clock.schedule_once(lambda *_: self._heard_partial(text), 0)
+
+            heard = listen_once(8.0, on_partial=partial)
             Clock.schedule_once(lambda *_: self._heard(heard), 0)
 
         threading.Thread(target=work, daemon=True).start()
+
+    def _heard_partial(self, heard):
+        if not self._listening or not self._target or not heard:
+            return
+        from readingland.core.speech import score_reading
+        score = score_reading(self._target.label, heard)
+        self.sentence.mark_reading(score.matched, score.missed, final=False)
 
     def _heard(self, heard):
         self._listening = False
@@ -133,8 +145,8 @@ class Stage5Screen(BaseScreen):
             correct=score.passed, payload=",".join(score.missed),
         )
         if score.passed and not score.missed:
-            self.prompt_lbl.text = "You read every word!"
-            self.mascot.say("You read every word!", key="ln_fantastic_reading", kind="happy")
+            self.prompt_lbl.text = "Fantastic reading!"
+            self.mascot.say("Fantastic reading!", key="ln_fantastic_reading", kind="happy")
         elif score.passed:
             missed = ", ".join(score.missed[:3])
             self.prompt_lbl.text = f"Almost! Try this little word: {missed}."

@@ -164,7 +164,7 @@ class ParentDashboardScreen(BaseScreen):
                           color=config.PALETTE["ink"], size_hint=(1, None),
                           height=dp(40))]
         out = []
-        for a in report.recent_activity[:8]:
+        for a in report.recent_activity[:16]:
             out.append(text_label(f"{a['when']}   {self._describe(a)}", dp(22),
                                   size_hint=(1, None), height=dp(32)))
         return out
@@ -178,7 +178,7 @@ class ParentDashboardScreen(BaseScreen):
             where = stage["title"] if stage else "Reading"
             mark = "read every word" if a["correct"] else "needs another try"
             missed = (a.get("payload") or "").replace(",", ", ")
-            if missed and not a["correct"]:
+            if missed:
                 return f"{where}: read aloud ({mark}: {missed})"
             return f"{where}: read aloud ({mark})"
         if a["kind"] == "reward":
