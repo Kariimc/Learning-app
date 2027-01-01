@@ -104,7 +104,7 @@ class Analytics:
                 current = s["id"]
         return current
 
-    def _recent(self, profile_id: int, limit: int = 12) -> List[dict]:
+    def _recent(self, profile_id: int, limit: int = 16) -> List[dict]:
         rows = self.db.query_all(
             "SELECT ts, kind, stage, item_id, correct, payload FROM events "
             "WHERE profile_id=? AND kind IN ('answer','reward','stage_unlock','reading') "

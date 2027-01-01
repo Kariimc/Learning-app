@@ -494,6 +494,33 @@
    "color": "#5DC1F0",
    "narration": "I see a bath.",
    "icon": "bath"
+  },
+  {
+   "id": "s_see_moon_night",
+   "label": "I see the moon.",
+   "words": ["I", "see", "the", "moon", "."],
+   "emoji": "",
+   "color": "#9B5DE5",
+   "narration": "I see the moon.",
+   "icon": "moon"
+  },
+  {
+   "id": "s_frog_jump",
+   "label": "The frog can jump.",
+   "words": ["The", "frog", "can", "jump", "."],
+   "emoji": "",
+   "color": "#7AC74F",
+   "narration": "The frog can jump.",
+   "icon": "frog"
+  },
+  {
+   "id": "s_see_night",
+   "label": "I see the night.",
+   "words": ["I", "see", "the", "night", "."],
+   "emoji": "",
+   "color": "#2E9BD6",
+   "narration": "I see the night.",
+   "icon": "night"
   }
  ]
 }

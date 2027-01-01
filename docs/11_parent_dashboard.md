@@ -28,9 +28,13 @@ A chunky progress bar per stage (Look & Learn → Story Sky) showing
 mastered/total and %, with a 🔒 marker on locked lands — an at-a-glance map of
 where the child is and what's next.
 
+### Sounds learned
+The Sound Forest words the child has mastered, and the books already read.
+
 ### Recent activity
-The last ~8 events with timestamps and a ✓ / ↻ marker (correct / retried), so a
-parent can see what was practiced and how it went.
+The last 16 events with timestamps, so a parent can see what was practiced and
+how a read-aloud went. A pass that skipped a little word is not labeled as
+reading every word.
 
 ### Settings / management
 - **Sound On/Off** (`AudioManager.enabled`).

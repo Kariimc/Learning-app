@@ -111,7 +111,7 @@ and spoken word in the curriculum is backed by one of these files.
 | 9 | Database structure | [`docs/09_database_structure.md`](docs/09_database_structure.md) |
 | 10 | Python source code | `readingland/`, `main.py` |
 | 11 | Mobile deployment | [`docs/10_deployment.md`](docs/10_deployment.md) |
-| 12 | Monetization-free | No ads/IAP anywhere; no network permission (`buildozer.spec`) |
+| 12 | Monetization-free | No ads/IAP anywhere. Android asks for the microphone, and for internet only when the tablet has no offline speech pack (`buildozer.spec`). |
 | 13 | Parent dashboard | [`docs/11_parent_dashboard.md`](docs/11_parent_dashboard.md) |
 | 14 | Progress tracking | [`docs/12_progress_tracking.md`](docs/12_progress_tracking.md) |
 | 15 | Readiness roadmap | [`docs/13_readiness_roadmap.md`](docs/13_readiness_roadmap.md) |

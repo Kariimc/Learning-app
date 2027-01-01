@@ -74,19 +74,19 @@ class _Tap(ButtonBehavior, KivyImage):
 
 
 class _Book(ButtonBehavior, RoundedCard):
-    def __init__(self, book, on_tap, done, locked=False, **kw):
+    def __init__(self, book, on_tap, done, locked=False, missing="", **kw):
         super().__init__(orientation="vertical", padding=dp(14), spacing=dp(8), **kw)
         self._on_tap = on_tap
         self.locked = locked
         self.bg_color = list(config.hex_rgba(book.color) if book.color else config.PALETTE["cream"])
         cover = card_image(f"{book.id}_p0")
-        self.add_widget(ArtPanel(cover or "", size_hint_y=0.8))
+        self.add_widget(ArtPanel(cover or "", size_hint_y=0.68))
         if locked:
-            title = book.label + "  (learn the sounds first)"
+            title = book.label + (f"\nlearn {missing}" if missing else "\nlearn the sounds")
             self.opacity = 0.55
         else:
             title = book.label + ("  (read!)" if done else "")
-        self.add_widget(text_label(title, dp(28), size_hint_y=0.2))
+        self.add_widget(text_label(title, dp(20) if locked else dp(26), size_hint_y=0.32))
 
     def on_press(self):
         app().audio.play_sfx("tap")
@@ -245,8 +245,12 @@ class Stage6Screen(BaseScreen):
                     phonics_id = forest_words.get(word.lower())
                     if phonics_id:
                         needs.add(phonics_id)
-            locked = any(forest.get(need, 0) < config.MASTERY_THRESHOLD for need in needs)
-            self.library.add_widget(_Book(book, self._make_open(book), done, locked=locked))
+            missing = [need for need in sorted(needs) if forest.get(need, 0) < config.MASTERY_THRESHOLD]
+            locked = bool(missing)
+            self.library.add_widget(_Book(
+                book, self._make_open(book), done, locked=locked,
+                missing=missing[0] if missing else "",
+            ))
         self.later(lambda: self.mascot.say(NAV_LINES["greet_story"], key="greet_story"), 0.3)
 
     def _make_open(self, book):
@@ -337,7 +341,7 @@ class Stage6Screen(BaseScreen):
             def partial(text):
                 Clock.schedule_once(lambda *_: self._heard_partial(text), 0)
 
-            heard = listen_once(10.0, on_partial=partial)
+            heard = listen_once(10.0, on_partial=partial, prompt=expected)
             Clock.schedule_once(lambda *_: self._heard_page(expected, heard), 0)
 
         threading.Thread(target=work, daemon=True).start()
@@ -349,6 +353,12 @@ class Stage6Screen(BaseScreen):
         expected = getattr(self, "_listen_expected", "")
         score = score_reading(expected, heard)
         self.text_box.mark_reading(score.matched, score.missed, final=False)
+        stuck = [word for word in score.missed if word not in ("a", "the", "i")]
+        heard_count = len(score.matched) + len(score.missed)
+        # Hint on screen only. Sounding the word out now would play into the
+        # microphone and spoil the reading that is still being heard.
+        if stuck and heard_count >= 2:
+            self.page_text.text = f"Try this word: {stuck[0]}."
 
     def _heard_page(self, expected, heard):
         self._listening = False

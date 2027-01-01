@@ -106,6 +106,9 @@ class ParentDashboardScreen(BaseScreen):
         self.column.add_widget(self._kpi_clouds(report))
         self.column.add_widget(self._heading("Progress by land"))
         self.column.add_widget(self._land_clouds(report))
+        self.column.add_widget(self._heading("Sounds learned"))
+        self.column.add_widget(text_label(self._sounds_learned(), dp(22),
+                                          size_hint=(1, None), height=dp(72)))
         self.column.add_widget(self._heading("Recent activity"))
         for w in self._activity_lines(report):
             self.column.add_widget(w)
@@ -169,6 +172,22 @@ class ParentDashboardScreen(BaseScreen):
                                   size_hint=(1, None), height=dp(32)))
         return out
 
+    def _sounds_learned(self):
+        session = app().session
+        mastery = session.progress.item_mastery(session.pid, 3)
+        learned = [
+            item.label for item in app().content.items(3)
+            if mastery.get(item.id, 0) >= config.MASTERY_THRESHOLD
+        ]
+        books = session.progress.item_mastery(session.pid, 6)
+        read = [
+            book.label for book in app().content.items(6)
+            if books.get(book.id, 0) >= config.MASTERY_THRESHOLD
+        ]
+        sound_line = "Sounds: " + (", ".join(learned) if learned else "none yet")
+        book_line = "Books read: " + (", ".join(read) if read else "none yet")
+        return sound_line + "\n" + book_line
+
     def _describe(self, a):
         stage = config.STAGE_BY_ID.get(a["stage"])
         if a["kind"] == "stage_unlock" and stage:
@@ -176,8 +195,13 @@ class ParentDashboardScreen(BaseScreen):
         if a["kind"] == "reading":
             stage = config.STAGE_BY_ID.get(a["stage"])
             where = stage["title"] if stage else "Reading"
-            mark = "read every word" if a["correct"] else "needs another try"
             missed = (a.get("payload") or "").replace(",", ", ")
+            if a["correct"] and not missed:
+                mark = "read every word"
+            elif a["correct"]:
+                mark = "read the naming words"
+            else:
+                mark = "needs another try"
             if missed:
                 return f"{where}: read aloud ({mark}: {missed})"
             return f"{where}: read aloud ({mark})"

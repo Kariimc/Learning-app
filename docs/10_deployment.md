@@ -42,8 +42,9 @@ scripts/build_apk.sh release
 Notes:
 - `orientation = landscape`, `fullscreen = 1`, `minapi = 24` (Android 7+),
   `archs = arm64-v8a, armeabi-v7a` cover the vast majority of tablets.
-- **Microphone only** (`RECORD_AUDIO`) for the read-aloud check. No internet
-  permission. A child's reading stays on the tablet and is not uploaded.
+- **Microphone** (`RECORD_AUDIO`) for the read-aloud check, and **internet**
+  (`INTERNET`) only when the tablet has no offline speech pack. A child's
+  reading stays on the tablet and is not uploaded.
 - The build script sets up stable Android build tools and patches
   python-for-android so both architectures package cleanly.
 
@@ -55,9 +56,15 @@ toolchain create ReadingLand /path/to/Learning-app
 open ReadingLand-ios/ReadingLand.xcodeproj
 ```
 In Xcode: set the bundle id, signing team, **landscape** orientation, iPad
-device family, then build to a device/simulator. Submit via App Store Connect
-(category: Education / Kids). Use the iOS native `AVSpeechSynthesizer` path for
-recorded packs only. Text-to-speech stays off.
+device family, then build to a device/simulator. Add these privacy strings
+before a store build, because the read-aloud check asks for them:
+
+- `NSMicrophoneUsageDescription`: ReadingLand listens only while a child reads a page aloud.
+- `NSSpeechRecognitionUsageDescription`: ReadingLand turns that reading into words so it can show which words matched.
+
+Submit via App Store Connect (category: Education / Kids). Narration stays on
+the recorded Mabel pack. Text-to-speech stays off. The desktop listen downloads
+the Whisper `small.en` model on the first check.
 
 ## Asset bundling
 `buildozer.spec` includes `json, png, jpg, ogg, wav, mp3, ttf, otf, atlas` and

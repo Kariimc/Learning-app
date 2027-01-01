@@ -19,11 +19,11 @@ _MODEL = None
 _MODEL_NAME = None
 
 
-def record_wav(seconds: float = 8.0) -> Optional[str]:
+def record_wav(seconds: float = 8.0, on_partial=None) -> Optional[str]:
     """Record until the child stops talking, or until ``seconds`` have passed."""
     fd, path = tempfile.mkstemp(suffix=".wav")
     os.close(fd)
-    streamed = _record_until_quiet(path, seconds)
+    streamed = _record_until_quiet(path, seconds, on_partial=on_partial)
     if streamed:
         return path
     commands = [
@@ -47,8 +47,9 @@ def record_wav(seconds: float = 8.0) -> Optional[str]:
     return None
 
 
-def _record_until_quiet(path: str, seconds: float) -> bool:
+def _record_until_quiet(path: str, seconds: float, on_partial=None) -> bool:
     """Stream the mic and stop after speech followed by a short silence."""
+    import threading
     import numpy as np
 
     sources = [
@@ -67,12 +68,44 @@ def _record_until_quiet(path: str, seconds: float) -> bool:
             frames = []
             heard = False
             quiet = 0
+            partial_busy = {"on": False}
+
+            def _emit_partial(snapshot):
+                if not on_partial or partial_busy["on"]:
+                    return
+                partial_busy["on"] = True
+
+                def work():
+                    partial_path = path + ".partial.wav"
+                    try:
+                        audio = np.concatenate(snapshot)
+                        with wave.open(partial_path, "wb") as wav:
+                            wav.setnchannels(1)
+                            wav.setsampwidth(2)
+                            wav.setframerate(rate)
+                            wav.writeframes(audio.tobytes())
+                        text = transcribe_wav(partial_path, prompt=getattr(_record_until_quiet, "prompt", None))
+                        if text:
+                            on_partial(text)
+                    except Exception:
+                        pass
+                    finally:
+                        partial_busy["on"] = False
+                        try:
+                            os.remove(partial_path)
+                        except OSError:
+                            pass
+
+                threading.Thread(target=work, daemon=True).start()
+
+            ticks = 0
             for _ in range(need):
                 raw = proc.stdout.read(chunk * 2) if proc.stdout else b""
                 if len(raw) < chunk * 2:
                     break
                 samples = np.frombuffer(raw, dtype=np.int16)
                 frames.append(samples)
+                ticks += 1
                 level = float(np.sqrt(np.mean(samples.astype(np.float32) ** 2)))
                 if level > 500:
                     heard = True
@@ -81,6 +114,8 @@ def _record_until_quiet(path: str, seconds: float) -> bool:
                     quiet += 1
                     if quiet >= 12:  # about 1.2 s of quiet after speech
                         break
+                if on_partial and heard and ticks % 15 == 0 and frames:
+                    _emit_partial(list(frames))
             if proc.poll() is None:
                 proc.kill()
             if not frames:
@@ -142,17 +177,22 @@ def _model():
     return _MODEL
 
 
-def transcribe_wav(path: str) -> Optional[str]:
+def transcribe_wav(path: str, prompt: Optional[str] = None) -> Optional[str]:
     if not path or not os.path.isfile(path):
         return None
     try:
         audio = _pcm16(path)
         if audio is None or len(audio) < 1600:
             return None
-        segments, _info = _model().transcribe(
-            audio, language="en", beam_size=5, vad_filter=True,
+        options = dict(
+            language="en", beam_size=5, vad_filter=True,
             condition_on_previous_text=False,
         )
+        if prompt:
+            # The page is known. Biasing the listener toward those words helps
+            # a young child's reading more than an open adult transcription.
+            options["initial_prompt"] = prompt
+        segments, _info = _model().transcribe(audio, **options)
         text = " ".join(seg.text.strip() for seg in segments).strip()
         return text or None
     except Exception:
@@ -275,7 +315,7 @@ def _listen_android(seconds: float, prefer_offline: bool = True,
     return text.strip() if text else None
 
 
-def _listen_ios(seconds: float) -> Optional[str]:
+def _listen_ios(seconds: float, on_partial=None) -> Optional[str]:
     """Listen with the iPad speech recognizer. Returns None if it cannot listen."""
     try:
         from pyobjus import autoclass
@@ -302,6 +342,8 @@ def _listen_ios(seconds: float) -> Optional[str]:
         def handler(result, error):
             if result is not None:
                 heard["text"] = result.bestTranscription().formattedString()
+                if on_partial and heard["text"] and not result.isFinal():
+                    on_partial(heard["text"])
                 if result.isFinal():
                     heard["done"] = True
             if error is not None:
@@ -334,7 +376,7 @@ def _listen_ios(seconds: float) -> Optional[str]:
         return None
 
 
-def listen_once(seconds: float = 8.0, on_partial=None) -> Optional[str]:
+def listen_once(seconds: float = 8.0, on_partial=None, prompt: Optional[str] = None) -> Optional[str]:
     try:
         from kivy.utils import platform
     except Exception:
@@ -349,12 +391,13 @@ def listen_once(seconds: float = 8.0, on_partial=None) -> Optional[str]:
             text = _listen_android(seconds, prefer_offline=False, on_partial=on_partial)
         return text
     if platform == "ios":
-        return _listen_ios(seconds)
-    path = record_wav(seconds)
+        return _listen_ios(seconds, on_partial=on_partial)
+    _record_until_quiet.prompt = prompt
+    path = record_wav(seconds, on_partial=on_partial)
     if not path:
         return None
     try:
-        return transcribe_wav(path)
+        return transcribe_wav(path, prompt=prompt)
     finally:
         try:
             os.remove(path)
@@ -368,6 +411,18 @@ def mic_allowed() -> bool:
         from kivy.utils import platform
     except Exception:
         return True
+    if platform == "ios":
+        try:
+            from pyobjus import autoclass
+            from pyobjus.dylib_manager import load_framework
+            load_framework("/System/Library/Frameworks/Speech.framework")
+            load_framework("/System/Library/Frameworks/AVFoundation.framework")
+            speech = autoclass("SFSpeechRecognizer").authorizationStatus()
+            mic = autoclass("AVAudioSession").sharedInstance().recordPermission()
+            # 3 is authorized for speech. 1735552628 is the granted mic status.
+            return int(speech) == 3 and int(mic) == 1735552628
+        except Exception:
+            return False
     if platform != "android":
         return True
     try:
@@ -379,6 +434,27 @@ def mic_allowed() -> bool:
 
 def request_mic(on_done=None) -> None:
     """Ask for the microphone. ``on_done`` runs after the grown-up answers."""
+    try:
+        from kivy.utils import platform
+    except Exception:
+        platform = "linux"
+    if platform == "ios":
+        try:
+            from pyobjus import autoclass
+            from pyobjus.dylib_manager import load_framework
+            load_framework("/System/Library/Frameworks/Speech.framework")
+            load_framework("/System/Library/Frameworks/AVFoundation.framework")
+
+            def _speech(_status):
+                session = autoclass("AVAudioSession").sharedInstance()
+                session.requestRecordPermission_(lambda _granted: on_done() if on_done else None)
+
+            autoclass("SFSpeechRecognizer").requestAuthorization_(_speech)
+            return
+        except Exception:
+            if on_done:
+                on_done()
+            return
     try:
         from android.permissions import Permission, request_permissions
 
@@ -408,8 +484,11 @@ def listener_ready() -> bool:
             return False
     if platform == "ios":
         try:
-            from pyobjus import autoclass  # noqa: F401
-            return True
+            from pyobjus import autoclass
+            from pyobjus.dylib_manager import load_framework
+            load_framework("/System/Library/Frameworks/Speech.framework")
+            recognizer = autoclass("SFSpeechRecognizer").alloc().init()
+            return bool(recognizer and recognizer.isAvailable())
         except Exception:
             return False
     if not shutil_which("ffmpeg"):

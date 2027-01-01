@@ -4,10 +4,10 @@ The architecture is built to grow. Below is a staged roadmap; everything maps to
 an existing extensibility seam (see [`docs/15`](15_technical_design.md)).
 
 ## Near-term (content & polish)
-- **More content packs:** later spellings such as `igh`, `oo`, and blends,
-  word families, more sight-word levels, more storybooks. *(JSON only.)*
-  Digraphs `sh` / `ch` / `th`, vowel teams `ee` / `oa` / `ai` / `ay`, `ng`,
-  `ar`, and `ir` are already in Sound Forest.
+- **More content packs:** `ur`, `ff`, and `ss`, word families, more
+  sight-word levels, more storybooks. *(JSON only.)*
+  Digraphs, blends, `ee` / `oa` / `ai` / `ay` / `oo` / `igh`, silent e, `ng`,
+  `ar`, `ir`, `or`, and `zz` are already in Sound Forest.
 - **More production art & voice clips** (`docs/06`, `docs/08`) so the curriculum
   can grow beyond the items that currently have a plush cutout and a recording.
 - **Reduce-motion & high-contrast** accessibility toggles in the parent

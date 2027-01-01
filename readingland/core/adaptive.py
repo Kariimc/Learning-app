@@ -113,25 +113,52 @@ class AdaptiveEngine:
                 if mastery.get(it.id, 0) < config.MASTERY_THRESHOLD:
                     return it
 
-        # Sentence River waits until Sound Forest has taught the new pattern
-        # in that sentence, so rain and play do not appear too early.
+        # Sentence River waits until Sound Forest has taught every spelling
+        # in that sentence, so moon and kite do not appear too early.
         if stage == 5:
-            forest = {it.label.lower(): it.id for it in self.content.items(3)}
+            from .decodable import sight_words, taught_graphemes, word_is_decodable
             forest_mastery = self.progress.item_mastery(profile_id, 3)
+            mastered = {
+                item_id for item_id, level in forest_mastery.items()
+                if level >= config.MASTERY_THRESHOLD
+            }
+            taught = taught_graphemes(self.content, mastered)
+            sight = sight_words(self.content)
+            forest_ids = {it.label.lower() for it in self.content.items(3)}
             ready = []
             for it in candidates:
                 words = it.data.get("words") or it.label.split()
                 blocked = False
                 for word in words:
                     key = "".join(ch for ch in word.lower() if ch.isalpha())
-                    phonics_id = forest.get(key)
-                    if phonics_id and forest_mastery.get(phonics_id, 0) < config.MASTERY_THRESHOLD:
+                    if not key:
+                        continue
+                    if key in forest_ids and key not in mastered:
+                        blocked = True
+                        break
+                    if not word_is_decodable(key, taught, sight):
                         blocked = True
                         break
                 if not blocked:
                     ready.append(it)
             if ready:
                 candidates = ready
+            else:
+                # Nothing is fully ready yet. Still hide a sentence whose
+                # Sound Forest word has not been mastered.
+                held = []
+                for it in candidates:
+                    words = it.data.get("words") or it.label.split()
+                    blocked = False
+                    for word in words:
+                        key = "".join(ch for ch in word.lower() if ch.isalpha())
+                        if key in forest_ids and key not in mastered:
+                            blocked = True
+                            break
+                    if not blocked:
+                        held.append(it)
+                if held:
+                    candidates = held
         weights = [weight(it) for it in candidates]
         return self.rng.choices(candidates, weights=weights, k=1)[0]
 

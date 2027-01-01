@@ -228,7 +228,7 @@
    "emoji": "",
    "color": "#9B5DE5",
    "narration": "jump",
-   "icon": "goat"
+   "icon": "jump"
   },
   {
    "id": "fly",
@@ -246,7 +246,7 @@
    "emoji": "",
    "color": "#FF9F1C",
    "narration": "look",
-   "icon": "reading_rabbit"
+   "icon": "look"
   },
   {
    "id": "play",
@@ -255,7 +255,7 @@
    "emoji": "",
    "color": "#3DDC97",
    "narration": "play",
-   "icon": "ball"
+   "icon": "play"
   },
   {
    "id": "the",

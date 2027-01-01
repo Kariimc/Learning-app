@@ -619,7 +619,8 @@ class WordLine(RoundedCard):
                 if lbl.collide_point(*touch.pos):
                     audio = app().audio if app() else None
                     if audio:
-                        audio.narrate(word)
+                        key = "".join(ch for ch in word.lower() if ch.isalpha())
+                        audio.narrate(word, key=key or None)
                     return True
         return super().on_touch_down(touch)
 

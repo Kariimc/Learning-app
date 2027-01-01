@@ -118,7 +118,7 @@ class Stage5Screen(BaseScreen):
             def partial(text):
                 Clock.schedule_once(lambda *_: self._heard_partial(text), 0)
 
-            heard = listen_once(8.0, on_partial=partial)
+            heard = listen_once(8.0, on_partial=partial, prompt=self._target.label)
             Clock.schedule_once(lambda *_: self._heard(heard), 0)
 
         threading.Thread(target=work, daemon=True).start()
@@ -129,6 +129,9 @@ class Stage5Screen(BaseScreen):
         from readingland.core.speech import score_reading
         score = score_reading(self._target.label, heard)
         self.sentence.mark_reading(score.matched, score.missed, final=False)
+        stuck = [word for word in score.missed if word not in ("a", "the", "i")]
+        if stuck and len(score.matched) + len(score.missed) >= 2:
+            self.prompt_lbl.text = f"Try this word: {stuck[0]}."
 
     def _heard(self, heard):
         self._listening = False
