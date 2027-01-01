@@ -18,16 +18,43 @@ def test_stage_one_and_phonics_have_voice(content):
     am = AudioManager(enabled=False)
     for it in content.items(1):
         assert am.word_path(it.label), it.id
-    assert len(content.items(3)) >= 12
+    assert len(content.items(3)) >= 18
+    ids = {it.id for it in content.items(3)}
+    for word in ("sheep", "ship", "fish", "shell", "chick", "bath", "bee", "boat", "rain", "play", "sings", "moon", "night", "kite", "frog", "jump"):
+        assert word in ids
     for it in content.items(3):
         assert am.word_path(it.label), it.id
         for ph in it.data["phonemes"]:
-            assert am.voice_path(f"sound_{ph[0]}"), ph
+            assert am.voice_path(f"sound_{ph}"), ph
     for it in content.items(4):
         assert am.word_path(it.label), it.id
         icon = it.data.get("icon")
         if icon:
             assert assets.content_icon(icon) or assets.character_image(icon), icon
+
+
+def test_story_books_use_taught_spellings(content):
+    from readingland.core.decodable import sight_words, taught_graphemes, word_is_decodable
+    taught = taught_graphemes(content)
+    sight = sight_words(content)
+    for book in content.items(6):
+        assert len(book.data["pages"]) >= 4
+        for page in book.data["pages"]:
+            for word in page["text"].replace(".", " ").replace("!", " ").replace(",", " ").split():
+                key = "".join(ch for ch in word.lower() if ch.isalpha())
+                assert word_is_decodable(key, taught, sight), f"{book.id}: {word}"
+
+
+def test_sentences_use_taught_spellings(content):
+    from readingland.core.decodable import sight_words, taught_graphemes, word_is_decodable
+    taught = taught_graphemes(content)
+    sight = sight_words(content)
+    assert not word_is_decodable("moon", taught - {"oo"}, sight)
+    assert not word_is_decodable("kite", taught - {"silent_e"}, sight)
+    for sentence in content.items(5):
+        for word in sentence.data.get("words") or sentence.label.split():
+            key = "".join(ch for ch in word.lower() if ch.isalpha())
+            assert word_is_decodable(key, taught, sight), f"{sentence.id}: {word}"
 
 
 def test_story_pages_have_art_and_a_tappable_object(content):

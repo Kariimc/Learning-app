@@ -4,18 +4,15 @@ ReadingLand is **audio-first**: every screen is narrated, every tap makes a
 sound, and pronunciation guidance is built into the teaching. Audio is managed by
 `readingland/core/audio.py` (`AudioManager`).
 
-## Two narration sources (auto-selected)
-1. **Recorded voice-over** (preferred) — pro/character voice files at
-   `assets/audio/voice/<voice_pack>/<key>.{ogg,mp3,wav}`. Used whenever the file
-   exists.
-2. **Text-to-speech fallback** — `pyttsx3` offline on desktop, platform TTS on
-   mobile. Guarantees *every* line is spoken even before it's recorded (e.g. a
-   word an author just added). If no TTS backend exists, the app shows on-screen
-   captions and stays silent rather than crashing.
+## Recorded narration
+The child hears the recorded Mabel voice pack at
+`assets/audio/voice/mabel/<key>.mp3`. Text-to-speech is off
+(`ALLOW_TTS_FALLBACK = False`). A line with no recording stays silent, and the
+on-screen words carry it.
 
 ```python
-audio.narrate("This is the letter A.", key="A")
-#  → plays voice/reading_rabbit/A.ogg if present, else speaks via TTS
+audio.narrate("Cat", key="cat")
+#  → plays assets/audio/voice/mabel/cat.mp3
 ```
 
 ## What needs narration
@@ -56,7 +53,7 @@ badge, page_turn, the_end`.
   karaoke highlighting.
 - Stage 6: each story line + per-word clips + interactive-object lines.
 
-Any missing key → TTS fallback, so packs can ship incrementally.
+A missing key stays silent. New lines need a Mabel recording before the child can hear them.
 
 ## Pronunciation guidance
 Letter `sound` fields use child-friendly phonetic spellings ("buh", "kuh",

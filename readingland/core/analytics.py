@@ -43,7 +43,7 @@ class Analytics:
     def _accuracy(self, profile_id: int) -> float:
         row = self.db.query_one(
             "SELECT COUNT(*) AS n, SUM(correct) AS ok FROM events "
-            "WHERE profile_id=? AND kind='answer'",
+            "WHERE profile_id=? AND kind IN ('answer','reading')",
             (profile_id,),
         )
         if not row or not row["n"]:
@@ -104,10 +104,10 @@ class Analytics:
                 current = s["id"]
         return current
 
-    def _recent(self, profile_id: int, limit: int = 12) -> List[dict]:
+    def _recent(self, profile_id: int, limit: int = 16) -> List[dict]:
         rows = self.db.query_all(
-            "SELECT ts, kind, stage, item_id, correct FROM events "
-            "WHERE profile_id=? AND kind IN ('answer','reward','stage_unlock') "
+            "SELECT ts, kind, stage, item_id, correct, payload FROM events "
+            "WHERE profile_id=? AND kind IN ('answer','reward','stage_unlock','reading') "
             "ORDER BY ts DESC LIMIT ?",
             (profile_id, limit),
         )
@@ -119,6 +119,7 @@ class Analytics:
                 "stage": r["stage"],
                 "item": r["item_id"],
                 "correct": None if r["correct"] is None else bool(r["correct"]),
+                "payload": r["payload"] or "",
             })
         return out
 

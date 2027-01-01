@@ -160,7 +160,10 @@ class ProgressTracker:
         if nxt not in config.STAGE_BY_ID or self.is_unlocked(profile_id, nxt):
             return None
         summary = self.stage_summary(profile_id, stage)
-        if summary.total and summary.ratio >= config.STAGE_UNLOCK_RATIO:
+        # Word Town waits for the whole Sound Forest, including the later
+        # spellings. Other lands still open at the usual share of the one before.
+        needed = 1.0 if stage == 3 else config.STAGE_UNLOCK_RATIO
+        if summary.total and summary.ratio >= needed:
             self._unlock(profile_id, nxt)
             return nxt
         return None

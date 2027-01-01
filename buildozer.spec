@@ -30,8 +30,10 @@ android.allow_backup = 1
 # stall on the "Accept? (y/N)" prompt. Intended for automation only.
 android.accept_sdk_license = True
 
-# No internet permission requested - the app is fully offline by design.
-android.permissions =
+# Microphone is requested only for the read-aloud check. INTERNET is only used
+# when the tablet has no offline speech pack and the normal recognizer needs it.
+# The recording itself is not uploaded by ReadingLand.
+android.permissions = RECORD_AUDIO, INTERNET
 
 # Splash / icon.
 icon.filename = assets/images/ui/app_icon.png

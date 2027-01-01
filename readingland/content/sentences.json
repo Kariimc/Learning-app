@@ -20,18 +20,18 @@
    "icon": "dog"
   },
   {
-   "id": "s_bird_fly",
-   "label": "The bird can fly.",
+   "id": "s_see_bird",
+   "label": "I see a bird.",
    "words": [
-    "The",
+    "I",
+    "see",
+    "a",
     "bird",
-    "can",
-    "fly",
     "."
    ],
    "emoji": "",
    "color": "#5DC1F0",
-   "narration": "The bird can fly.",
+   "narration": "I see a bird.",
    "icon": "bird"
   },
   {
@@ -374,6 +374,153 @@
    "color": "#FF8FB1",
    "narration": "The pig sat on a mat.",
    "icon": "mat"
+  },
+  {
+   "id": "s_see_ship",
+   "label": "I see a ship.",
+   "words": [
+    "I",
+    "see",
+    "a",
+    "ship",
+    "."
+   ],
+   "emoji": "",
+   "color": "#FF9F1C",
+   "narration": "I see a ship.",
+   "icon": "ship"
+  },
+  {
+   "id": "s_boat_rain",
+   "label": "The boat is in the rain.",
+   "words": [
+    "The",
+    "boat",
+    "is",
+    "in",
+    "the",
+    "rain",
+    "."
+   ],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "The boat is in the rain.",
+   "icon": "boat"
+  },
+  {
+   "id": "s_see_bee",
+   "label": "I see a bee.",
+   "words": [
+    "I",
+    "see",
+    "a",
+    "bee",
+    "."
+   ],
+   "emoji": "",
+   "color": "#FFD23F",
+   "narration": "I see a bee.",
+   "icon": "bee"
+  },
+  {
+   "id": "s_sheep_big",
+   "label": "The sheep is big.",
+   "words": [
+    "The",
+    "sheep",
+    "is",
+    "big",
+    "."
+   ],
+   "emoji": "",
+   "color": "#F4E7C5",
+   "narration": "The sheep is big.",
+   "icon": "sheep"
+  },
+  {
+   "id": "s_bird_sings",
+   "label": "The bird sings.",
+   "words": [
+    "The",
+    "bird",
+    "sings",
+    "."
+   ],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "The bird sings.",
+   "icon": "bird"
+  },
+  {
+   "id": "s_sheep_play",
+   "label": "The sheep can play.",
+   "words": [
+    "The",
+    "sheep",
+    "can",
+    "play",
+    "."
+   ],
+   "emoji": "",
+   "color": "#3DDC97",
+   "narration": "The sheep can play.",
+   "icon": "play"
+  },
+  {
+   "id": "s_see_rain",
+   "label": "I see rain.",
+   "words": [
+    "I",
+    "see",
+    "rain",
+    "."
+   ],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "I see rain.",
+   "icon": "rain"
+  },
+  {
+   "id": "s_see_bath",
+   "label": "I see a bath.",
+   "words": [
+    "I",
+    "see",
+    "a",
+    "bath",
+    "."
+   ],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "I see a bath.",
+   "icon": "bath"
+  },
+  {
+   "id": "s_see_moon_night",
+   "label": "I see the moon.",
+   "words": ["I", "see", "the", "moon", "."],
+   "emoji": "",
+   "color": "#9B5DE5",
+   "narration": "I see the moon.",
+   "icon": "moon"
+  },
+  {
+   "id": "s_frog_jump",
+   "label": "The frog can jump.",
+   "words": ["The", "frog", "can", "jump", "."],
+   "emoji": "",
+   "color": "#7AC74F",
+   "narration": "The frog can jump.",
+   "icon": "frog"
+  },
+  {
+   "id": "s_see_night",
+   "label": "I see the night.",
+   "words": ["I", "see", "the", "night", "."],
+   "emoji": "",
+   "color": "#2E9BD6",
+   "narration": "I see the night.",
+   "icon": "night"
   }
  ]
 }

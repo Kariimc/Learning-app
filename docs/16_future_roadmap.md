@@ -4,8 +4,10 @@ The architecture is built to grow. Below is a staged roadmap; everything maps to
 an existing extensibility seam (see [`docs/15`](15_technical_design.md)).
 
 ## Near-term (content & polish)
-- **More content packs:** vowel teams, consonant digraphs (sh/ch/th), blends
-  (st/cr), word families, more sight-word levels, more storybooks. *(JSON only.)*
+- **More content packs:** `ur`, `ff`, and `ss`, word families, more
+  sight-word levels, more storybooks. *(JSON only.)*
+  Digraphs, blends, `ee` / `oa` / `ai` / `ay` / `oo` / `igh`, silent e, `ng`,
+  `ar`, `ir`, `or`, and `zz` are already in Sound Forest.
 - **More production art & voice clips** (`docs/06`, `docs/08`) so the curriculum
   can grow beyond the items that currently have a plush cutout and a recording.
 - **Reduce-motion & high-contrast** accessibility toggles in the parent
@@ -21,8 +23,9 @@ an existing extensibility seam (see [`docs/15`](15_technical_design.md)).
 - **More mini-games** that reinforce skills: sound-matching, rhyme-sort,
   beginning-sound sort, memory match — each a `BaseScreen` subclass reusing the
   widget kit and the adaptive engine.
-- **Pronunciation practice (mic)** — optional speech check using on-device STT,
-  privacy-preserving, to confirm a child said the sound/word.
+- ✅ **Read-aloud check (mic)** — Sentence River and Story Sky listen to the
+  child and mark the words that matched. *Done:* `core/listen.py` and
+  `core/speech.py`.
 - **Storybook authoring depth** — multi-character voices, branching "what happens
   next?" taps, simple comprehension questions per book.
 - **Voice packs as content** — multiple narrator voices/languages selectable per

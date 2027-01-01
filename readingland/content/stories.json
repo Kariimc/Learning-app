@@ -62,20 +62,20 @@
           }
         },
         {
-          "text": "Good night, cat!",
+          "text": "The sun is up.",
           "words": [
-            "Good",
-            "night",
-            ",",
-            "cat",
-            "!"
+            "The",
+            "sun",
+            "is",
+            "up",
+            "."
           ],
-          "scene": "moon",
           "interactive": {
-            "icon": "moon",
+            "icon": "sun",
             "emoji": "",
-            "tap_says": "Good night!"
-          }
+            "tap_says": "The sun is up."
+          },
+          "scene": "moon"
         }
       ],
       "check": {
@@ -129,40 +129,42 @@
           }
         },
         {
-          "text": "The dog can jump.",
+          "text": "The dog can run and run.",
           "words": [
             "The",
             "dog",
             "can",
-            "jump",
+            "run",
+            "and",
+            "run",
             "."
           ],
-          "scene": "jump",
           "interactive": {
             "icon": "dog",
             "emoji": "",
-            "tap_says": "Up! Jump!"
-          }
+            "tap_says": "The dog can run and run."
+          },
+          "scene": "run"
         },
         {
-          "text": "I love the dog!",
+          "text": "The dog is big.",
           "words": [
-            "I",
-            "love",
-            "the",
+            "The",
             "dog",
-            "!"
+            "is",
+            "big",
+            "."
           ],
-          "scene": "hug",
           "interactive": {
-            "icon": "heart",
+            "icon": "dog",
             "emoji": "",
-            "tap_says": "What a good dog!"
-          }
+            "tap_says": "The dog is big."
+          },
+          "scene": "hug"
         }
       ],
       "check": {
-        "prompt": "The dog can jump.",
+        "prompt": "The dog is big.",
         "answer": "dog",
         "choices": [
           "dog",
@@ -195,21 +197,348 @@
           }
         },
         {
-          "text": "A bird can fly.",
+          "text": "I see a bird.",
           "words": [
-            "A",
+            "I",
+            "see",
+            "a",
             "bird",
-            "can",
-            "fly",
             "."
           ],
-          "scene": "sky",
           "interactive": {
             "icon": "bird",
             "emoji": "",
-            "tap_says": "A bird can fly."
+            "tap_says": "I see a bird."
+          },
+          "scene": "sky"
+        },
+        {
+          "text": "The bird is big.",
+          "words": [
+            "The",
+            "bird",
+            "is",
+            "big",
+            "."
+          ],
+          "interactive": {
+            "icon": "bird",
+            "emoji": "",
+            "tap_says": "The bird is big."
+          },
+          "scene": "tree"
+        },
+        {
+          "text": "I see the sun and the bird.",
+          "words": [
+            "I",
+            "see",
+            "the",
+            "sun",
+            "and",
+            "the",
+            "bird",
+            "."
+          ],
+          "interactive": {
+            "icon": "bird",
+            "emoji": "",
+            "tap_says": "I see the sun and the bird."
+          },
+          "scene": "meadow"
+        }
+      ],
+      "check": {
+        "prompt": "I see a bird.",
+        "answer": "bird",
+        "choices": [
+          "bird",
+          "fish",
+          "sun"
+        ]
+      },
+      "needs": [
+        "bird"
+      ]
+    },
+    {
+      "id": "story_ship",
+      "label": "The Big Ship",
+      "needs": [
+        "ship",
+        "fish"
+      ],
+      "emoji": "",
+      "color": "#FF9F1C",
+      "narration": "Let's read The Big Ship.",
+      "pages": [
+        {
+          "text": "I see a ship.",
+          "words": [
+            "I",
+            "see",
+            "a",
+            "ship",
+            "."
+          ],
+          "scene": "sea",
+          "interactive": {
+            "icon": "ship",
+            "emoji": "",
+            "tap_says": "I see a ship."
           }
         },
+        {
+          "text": "The ship is big.",
+          "words": [
+            "The",
+            "ship",
+            "is",
+            "big",
+            "."
+          ],
+          "scene": "sea",
+          "interactive": {
+            "icon": "ship",
+            "emoji": "",
+            "tap_says": "The ship is big."
+          }
+        },
+        {
+          "text": "A fish can see the big ship.",
+          "words": [
+            "A",
+            "fish",
+            "can",
+            "see",
+            "the",
+            "big",
+            "ship",
+            "."
+          ],
+          "scene": "sea",
+          "interactive": {
+            "icon": "fish",
+            "emoji": "",
+            "tap_says": "A fish can see the big ship."
+          }
+        },
+        {
+          "text": "The fish can see the ship in the sun.",
+          "words": [
+            "The",
+            "fish",
+            "can",
+            "see",
+            "the",
+            "ship",
+            "in",
+            "the",
+            "sun",
+            "."
+          ],
+          "scene": "sea",
+          "interactive": {
+            "icon": "fish",
+            "emoji": "",
+            "tap_says": "The fish can see the ship in the sun."
+          }
+        },
+        {
+          "text": "The ship is in the sun.",
+          "words": [
+            "The",
+            "ship",
+            "is",
+            "in",
+            "the",
+            "sun",
+            "."
+          ],
+          "scene": "sea",
+          "interactive": {
+            "icon": "sun",
+            "emoji": "",
+            "tap_says": "The ship is in the sun."
+          }
+        },
+        {
+          "text": "I can see the ship.",
+          "words": [
+            "I",
+            "can",
+            "see",
+            "the",
+            "ship",
+            "."
+          ],
+          "scene": "sea",
+          "interactive": {
+            "icon": "ship",
+            "emoji": "",
+            "tap_says": "I can see the ship."
+          }
+        }
+      ],
+      "check": {
+        "prompt": "The ship is big.",
+        "answer": "ship",
+        "choices": [
+          "ship",
+          "fish",
+          "boat"
+        ]
+      }
+    },
+    {
+      "id": "story_rain_boat",
+      "label": "Rain on the Boat",
+      "needs": [
+        "sheep",
+        "rain",
+        "boat"
+      ],
+      "emoji": "",
+      "color": "#5DC1F0",
+      "narration": "Let's read Rain on the Boat.",
+      "pages": [
+        {
+          "text": "I see rain.",
+          "words": [
+            "I",
+            "see",
+            "rain",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "rain",
+            "emoji": "",
+            "tap_says": "I see rain."
+          }
+        },
+        {
+          "text": "The boat is in the rain.",
+          "words": [
+            "The",
+            "boat",
+            "is",
+            "in",
+            "the",
+            "rain",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "boat",
+            "emoji": "",
+            "tap_says": "The boat is in the rain."
+          }
+        },
+        {
+          "text": "The sheep can see the boat in the rain.",
+          "words": [
+            "The",
+            "sheep",
+            "can",
+            "see",
+            "the",
+            "boat",
+            "in",
+            "the",
+            "rain",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "sheep",
+            "emoji": "",
+            "tap_says": "The sheep can see the boat in the rain."
+          }
+        },
+        {
+          "text": "The sheep can see the rain.",
+          "words": [
+            "The",
+            "sheep",
+            "can",
+            "see",
+            "the",
+            "rain",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "rain",
+            "emoji": "",
+            "tap_says": "The sheep can see the rain."
+          }
+        },
+        {
+          "text": "The rain is on the boat.",
+          "words": [
+            "The",
+            "rain",
+            "is",
+            "on",
+            "the",
+            "boat",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "boat",
+            "emoji": "",
+            "tap_says": "The rain is on the boat."
+          }
+        },
+        {
+          "text": "The sun is up. The sheep can see the boat.",
+          "words": [
+            "The",
+            "sun",
+            "is",
+            "up",
+            ".",
+            "The",
+            "sheep",
+            "can",
+            "see",
+            "the",
+            "boat",
+            "."
+          ],
+          "scene": "sun",
+          "interactive": {
+            "icon": "sun",
+            "emoji": "",
+            "tap_says": "The sun is up."
+          }
+        }
+      ],
+      "check": {
+        "prompt": "The boat is in the rain.",
+        "answer": "boat",
+        "choices": [
+          "boat",
+          "sheep",
+          "rain"
+        ]
+      }
+    },
+    {
+      "id": "story_bird_sings",
+      "label": "The Bird Sings",
+      "needs": [
+        "sings",
+        "rain",
+        "bath",
+        "bird"
+      ],
+      "emoji": "",
+      "color": "#5DC1F0",
+      "narration": "Let's read The Bird Sings.",
+      "pages": [
         {
           "text": "The bird sings.",
           "words": [
@@ -218,37 +547,475 @@
             "sings",
             "."
           ],
-          "scene": "tree",
+          "scene": "hill",
           "interactive": {
-            "icon": "bird",
+            "icon": "sings",
             "emoji": "",
             "tap_says": "The bird sings."
           }
         },
         {
-          "text": "What a happy day!",
+          "text": "The bath is in the rain.",
           "words": [
-            "What",
-            "a",
-            "happy",
-            "day",
-            "!"
+            "The",
+            "bath",
+            "is",
+            "in",
+            "the",
+            "rain",
+            "."
           ],
-          "scene": "meadow",
+          "scene": "bath",
+          "interactive": {
+            "icon": "bath",
+            "emoji": "",
+            "tap_says": "The bath is in the rain."
+          }
+        },
+        {
+          "text": "The bird can see the bath.",
+          "words": [
+            "The",
+            "bird",
+            "can",
+            "see",
+            "the",
+            "bath",
+            "."
+          ],
+          "scene": "garden",
           "interactive": {
             "icon": "bird",
             "emoji": "",
-            "tap_says": "What a happy day!"
+            "tap_says": "The bird can see the bath."
+          }
+        },
+        {
+          "text": "Rain is on the bath.",
+          "words": [
+            "Rain",
+            "is",
+            "on",
+            "the",
+            "bath",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "rain",
+            "emoji": "",
+            "tap_says": "Rain is on the bath."
+          }
+        },
+        {
+          "text": "The bird sings in the rain.",
+          "words": [
+            "The",
+            "bird",
+            "sings",
+            "in",
+            "the",
+            "rain",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "sings",
+            "emoji": "",
+            "tap_says": "The bird sings in the rain."
+          }
+        },
+        {
+          "text": "The sun is up.",
+          "words": [
+            "The",
+            "sun",
+            "is",
+            "up",
+            "."
+          ],
+          "scene": "sun",
+          "interactive": {
+            "icon": "sun",
+            "emoji": "",
+            "tap_says": "The sun is up."
           }
         }
       ],
       "check": {
-        "prompt": "The bird can fly.",
+        "prompt": "The bird sings in the rain.",
         "answer": "bird",
         "choices": [
           "bird",
-          "fish",
+          "bath",
+          "rain"
+        ]
+      }
+    },
+    {
+      "id": "story_moon_night",
+      "label": "The Moon at Night",
+      "emoji": "",
+      "color": "#2E9BD6",
+      "narration": "Let's read The Moon at Night.",
+      "needs": [
+        "moon",
+        "night",
+        "bird"
+      ],
+      "pages": [
+        {
+          "text": "I see the moon.",
+          "words": [
+            "I",
+            "see",
+            "the",
+            "moon",
+            "."
+          ],
+          "scene": "night",
+          "interactive": {
+            "icon": "moon",
+            "emoji": "",
+            "tap_says": "I see the moon."
+          }
+        },
+        {
+          "text": "The bird can see the moon.",
+          "words": [
+            "The",
+            "bird",
+            "can",
+            "see",
+            "the",
+            "moon",
+            "."
+          ],
+          "scene": "night",
+          "interactive": {
+            "icon": "bird",
+            "emoji": "",
+            "tap_says": "The bird can see the moon."
+          }
+        },
+        {
+          "text": "The moon is up.",
+          "words": [
+            "The",
+            "moon",
+            "is",
+            "up",
+            "."
+          ],
+          "scene": "night",
+          "interactive": {
+            "icon": "moon",
+            "emoji": "",
+            "tap_says": "The moon is up."
+          }
+        },
+        {
+          "text": "The bird sings in the night.",
+          "words": [
+            "The",
+            "bird",
+            "sings",
+            "in",
+            "the",
+            "night",
+            "."
+          ],
+          "scene": "night",
+          "interactive": {
+            "icon": "bird",
+            "emoji": "",
+            "tap_says": "The bird sings in the night."
+          }
+        }
+      ],
+      "check": {
+        "prompt": "The bird can see the moon.",
+        "answer": "moon",
+        "choices": [
+          "moon",
+          "bird",
           "sun"
+        ]
+      }
+    },
+    {
+      "id": "story_frog_jump",
+      "label": "The Frog Can Jump",
+      "emoji": "",
+      "color": "#7AC74F",
+      "narration": "Let's read The Frog Can Jump.",
+      "needs": [
+        "frog",
+        "jump"
+      ],
+      "pages": [
+        {
+          "text": "The frog can jump.",
+          "words": [
+            "The",
+            "frog",
+            "can",
+            "jump",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "jump",
+            "emoji": "",
+            "tap_says": "The frog can jump."
+          }
+        },
+        {
+          "text": "The frog is in the rain.",
+          "words": [
+            "The",
+            "frog",
+            "is",
+            "in",
+            "the",
+            "rain",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "frog",
+            "emoji": "",
+            "tap_says": "The frog is in the rain."
+          }
+        },
+        {
+          "text": "The frog can jump and jump.",
+          "words": [
+            "The",
+            "frog",
+            "can",
+            "jump",
+            "and",
+            "jump",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "jump",
+            "emoji": "",
+            "tap_says": "The frog can jump and jump."
+          }
+        },
+        {
+          "text": "I see the frog.",
+          "words": [
+            "I",
+            "see",
+            "the",
+            "frog",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "frog",
+            "emoji": "",
+            "tap_says": "I see the frog."
+          }
+        }
+      ],
+      "check": {
+        "prompt": "The frog can jump.",
+        "answer": "frog",
+        "choices": [
+          "frog",
+          "fish",
+          "bird"
+        ]
+      }
+    },
+    {
+      "id": "story_kite_up",
+      "label": "The Kite",
+      "emoji": "",
+      "color": "#5DC1F0",
+      "narration": "Let's read The Kite.",
+      "needs": [
+        "kite"
+      ],
+      "pages": [
+        {
+          "text": "I see a kite.",
+          "words": [
+            "I",
+            "see",
+            "a",
+            "kite",
+            "."
+          ],
+          "scene": "sky",
+          "interactive": {
+            "icon": "kite",
+            "emoji": "",
+            "tap_says": "I see a kite."
+          }
+        },
+        {
+          "text": "The kite is up.",
+          "words": [
+            "The",
+            "kite",
+            "is",
+            "up",
+            "."
+          ],
+          "scene": "sky",
+          "interactive": {
+            "icon": "kite",
+            "emoji": "",
+            "tap_says": "The kite is up."
+          }
+        },
+        {
+          "text": "I can see the kite.",
+          "words": [
+            "I",
+            "can",
+            "see",
+            "the",
+            "kite",
+            "."
+          ],
+          "scene": "sky",
+          "interactive": {
+            "icon": "kite",
+            "emoji": "",
+            "tap_says": "I can see the kite."
+          }
+        },
+        {
+          "text": "The sun is up.",
+          "words": [
+            "The",
+            "sun",
+            "is",
+            "up",
+            "."
+          ],
+          "scene": "sky",
+          "interactive": {
+            "icon": "sun",
+            "emoji": "",
+            "tap_says": "The sun is up."
+          }
+        }
+      ],
+      "check": {
+        "prompt": "I see a kite.",
+        "answer": "kite",
+        "choices": [
+          "kite",
+          "bird",
+          "sun"
+        ]
+      }
+    },
+    {
+      "id": "story_sheep_play",
+      "label": "Sheep and Fish Play",
+      "emoji": "",
+      "color": "#3DDC97",
+      "narration": "Let's read Sheep and Fish Play.",
+      "needs": [
+        "sheep",
+        "fish",
+        "play",
+        "boat",
+        "rain"
+      ],
+      "pages": [
+        {
+          "text": "The sheep and the fish play.",
+          "words": [
+            "The",
+            "sheep",
+            "and",
+            "the",
+            "fish",
+            "play",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "play",
+            "emoji": "",
+            "tap_says": "The sheep and the fish play."
+          }
+        },
+        {
+          "text": "The sheep can see the boat.",
+          "words": [
+            "The",
+            "sheep",
+            "can",
+            "see",
+            "the",
+            "boat",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "sheep",
+            "emoji": "",
+            "tap_says": "The sheep can see the boat."
+          }
+        },
+        {
+          "text": "The fish can see the sheep in the rain.",
+          "words": [
+            "The",
+            "fish",
+            "can",
+            "see",
+            "the",
+            "sheep",
+            "in",
+            "the",
+            "rain",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "fish",
+            "emoji": "",
+            "tap_says": "The fish can see the sheep in the rain."
+          }
+        },
+        {
+          "text": "The rain is on the boat.",
+          "words": [
+            "The",
+            "rain",
+            "is",
+            "on",
+            "the",
+            "boat",
+            "."
+          ],
+          "scene": "rain",
+          "interactive": {
+            "icon": "boat",
+            "emoji": "",
+            "tap_says": "The rain is on the boat."
+          }
+        }
+      ],
+      "check": {
+        "prompt": "The sheep and the fish play.",
+        "answer": "sheep",
+        "choices": [
+          "sheep",
+          "fish",
+          "boat"
         ]
       }
     }

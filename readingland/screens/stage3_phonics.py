@@ -77,18 +77,23 @@ class Stage3Screen(BaseScreen):
             return
         if self._mode == "sound":
             first = self._target.data.get("phonemes", [self._target.label[0]])[0]
-            self.mascot.say(first, key=f"sound_{first[0]}")
+            self.mascot.say(first, key=f"sound_{first}")
         else:
             self.mascot.say(self._target.label, key=self._target.id)
 
     def _start_blend(self):
         self._build_phonemes()
         self._build_picture_choices()
-        self.prompt_lbl.text = "Tap each sound, then find the picture!"
+        team = next((ph for ph in self._target.data.get("phonemes", []) if len(ph) > 1), "")
+        if team:
+            self.prompt_lbl.text = f"{team} is one sound. Tap each sound, then find the picture!"
+            self.later(lambda: self.mascot.say(team, key=f"sound_{team}"), 0.35)
+        else:
+            self.prompt_lbl.text = "Tap each sound, then find the picture!"
         self.later(self._phoneme_tiles[0].wiggle, 0.6)
-        if app().session.needs_support(self.STAGE, self._target):
+        if app().session.needs_support(self.STAGE, self._target) and not team:
             first = self._target.data.get("phonemes", [self._target.label[0]])[0]
-            self.later(lambda: self.mascot.say(first, key=f"sound_{first[0]}"), 0.4)
+            self.later(lambda: self.mascot.say(first, key=f"sound_{first}"), 0.4)
 
     def _start_build(self):
         self.prompt_lbl.text = "Listen, then build the word."
@@ -109,13 +114,13 @@ class Stage3Screen(BaseScreen):
         cue.glyph_color = list(theme.readable(self.ACCENT))
         self.phoneme_row.add_widget(cue)
         self._build_picture_choices(reveal=True, distinct_sound=True)
-        self.later(lambda: self.mascot.say(first, key=f"sound_{first[0]}"), 0.35)
+        self.later(lambda: self.mascot.say(first, key=f"sound_{first}"), 0.35)
 
     def _build_letter_tiles(self):
         Animation.cancel_all(self.phoneme_row)
         self.phoneme_row.spacing = [dp(18), dp(18)]
         self.phoneme_row.clear_widgets()
-        letters = list(self._target.label)
+        letters = list(self._target.data.get("graphemes") or self._target.label)
         alphabet = "abcdefghijklmnopqrstuvwxyz"
         extras = [ch for ch in alphabet if ch not in letters]
         session = app().session
@@ -136,13 +141,23 @@ class Stage3Screen(BaseScreen):
         def handler(tile):
             if self._locked or self._mode != "build":
                 return
-            need = self._target.label[self._tapped]
-            self.mascot.say(letter, key=f"letter_{letter}")
+            graphemes = list(self._target.data.get("graphemes") or self._target.label)
+            need = graphemes[self._tapped]
+            phonemes = list(self._target.data.get("phonemes") or [])
+            if app().audio.voice_path(f"sound_{letter}"):
+                key = f"sound_{letter}"
+            elif len(graphemes) == len(phonemes) and self._tapped < len(phonemes) and letter == need:
+                key = f"sound_{phonemes[self._tapped]}"
+            elif len(letter) > 1:
+                key = f"sound_{letter}"
+            else:
+                key = f"letter_{letter}"
+            self.mascot.say(letter, key=key)
             if letter == need and tile not in self._built:
                 self._built.append(tile)
                 tile.flash(config.PALETTE["sun"])
                 self._tapped += 1
-                if self._tapped >= len(self._target.label):
+                if self._tapped >= len(graphemes):
                     self._locked = True
                     self.later(self._finish_build, 0.45)
             else:
@@ -177,7 +192,7 @@ class Stage3Screen(BaseScreen):
         def handler(tile):
             if self._locked or self._mode != "blend":
                 return
-            self.mascot.say(sound, key=f"sound_{phoneme[0]}")
+            self.mascot.say(sound, key=f"sound_{phoneme}")
             tile._rest = list(config.PALETTE["sun"])
             tile.flash(config.PALETTE["sun"])
             if index == self._tapped:
@@ -220,9 +235,10 @@ class Stage3Screen(BaseScreen):
 
     def _sound_choices(self):
         session = app().session
-        target_sound = self._target.label[0]
+        target_sound = self._target.data.get("phonemes", [self._target.label[0]])[0]
         pool = [it for it in session.content.items(self.STAGE)
-                if it.id != self._target.id and it.label[0] != target_sound]
+                if it.id != self._target.id
+                and it.data.get("phonemes", [it.label[0]])[0] != target_sound]
         n = max(1, session.adaptive.num_choices(session.pid, self.STAGE) - 1)
         distractors = session.adaptive.distractors(self._target, pool, min(n, len(pool)))
         choices = [self._target, *distractors]

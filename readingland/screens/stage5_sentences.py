@@ -15,6 +15,7 @@ from kivy.uix.widget import Widget
 from .. import config
 from ..core.content import ContentItem
 from ..core.voice_lines import NAV_LINES
+from ..ui.icons import IconButton
 from ..ui.widgets import BigButton, GlyphTile, WordLine
 from .base import BaseScreen, app
 
@@ -29,6 +30,7 @@ class Stage5Screen(BaseScreen):
     def __init__(self, **kwargs):
         self._target: Optional[ContentItem] = None
         self._locked = False
+        self._listening = False
         super().__init__(**kwargs)
 
     def build(self):
@@ -36,12 +38,17 @@ class Stage5Screen(BaseScreen):
         self.sentence = WordLine(size_hint_y=0.55)
         stage.add_widget(self.sentence)
         row = BoxLayout(size_hint_y=None, height=dp(88))
-        self.read_btn = BigButton(text="Read it!", size=(dp(260), dp(88)),
+        self.read_btn = BigButton(text="Read it!", size=(dp(220), dp(88)),
                                   size_hint=(None, None),
                                   bg_color=list(config.PALETTE["sun"]),
                                   on_tap=lambda *_: self._read_along())
+        self.listen_btn = IconButton(icon="mic", size=(dp(96), dp(88)),
+                                     size_hint=(None, None),
+                                     bg_color=list(config.PALETTE["mint"]),
+                                     on_tap=lambda *_: self._listen())
         row.add_widget(Widget())
         row.add_widget(self.read_btn)
+        row.add_widget(self.listen_btn)
         row.add_widget(Widget())
         stage.add_widget(row)
         self.choice_row = self.choice_grid(size_hint_y=1)
@@ -76,6 +83,100 @@ class Stage5Screen(BaseScreen):
             # Support fades as reading grows: the child reads first.
             self.prompt_lbl.text = "Your turn to read! Then find the picture."
 
+    def _listen(self):
+        """Listen to the child read this sentence and point at missed words."""
+        if not self._target or self._locked or self._listening:
+            return
+        from readingland.core.listen import listener_ready, mic_allowed, request_mic
+        if not listener_ready():
+            self.prompt_lbl.text = "The listening helper is not ready on this tablet."
+            return
+        if not mic_allowed():
+            self.prompt_lbl.text = "Ask a grown-up to allow the microphone."
+            request_mic(lambda: self.later(lambda: self._listen() if mic_allowed() else None, 0))
+            return
+        self._listening = True
+        self.sentence.stop()
+        self.prompt_lbl.text = "Read the sentence out loud. Tap a word to hear it."
+        prompt = app().audio.voice_path("read")
+        if prompt:
+            app().audio.narrate("Read.", key="read")
+            self.later(self._begin_listen, app().audio.clip_length(prompt, 0.8) + 0.2)
+        else:
+            self._begin_listen()
+
+    def _begin_listen(self):
+        if not self._listening or not self._target:
+            return
+        self.prompt_lbl.text = "I am listening."
+        import threading
+        from readingland.core.listen import listen_once
+
+        def work():
+            from kivy.clock import Clock
+
+            def partial(text):
+                Clock.schedule_once(lambda *_: self._heard_partial(text), 0)
+
+            heard = listen_once(8.0, on_partial=partial, prompt=self._target.label)
+            Clock.schedule_once(lambda *_: self._heard(heard), 0)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _heard_partial(self, heard):
+        if not self._listening or not self._target or not heard:
+            return
+        from readingland.core.speech import score_reading
+        score = score_reading(self._target.label, heard)
+        self.sentence.mark_reading(score.matched, score.missed, final=False)
+        stuck = [word for word in score.missed if word not in ("a", "the", "i")]
+        if stuck and len(score.matched) + len(score.missed) >= 2:
+            self.prompt_lbl.text = f"Try this word: {stuck[0]}."
+
+    def _heard(self, heard):
+        self._listening = False
+        if not self._target or self._locked:
+            return
+        if not heard:
+            self.prompt_lbl.text = "I could not hear a reading. Tap the microphone and try again."
+            return
+        from readingland.core.speech import score_reading
+        score = score_reading(self._target.label, heard)
+        self.sentence.mark_reading(score.matched, score.missed)
+        app().session.db.log_event(
+            app().session.pid, "reading", stage=self.STAGE, item_id=self._target.id,
+            correct=score.passed, payload=",".join(score.missed),
+        )
+        if score.passed and not score.missed:
+            self.prompt_lbl.text = "Fantastic reading!"
+            self.mascot.say("Fantastic reading!", key="ln_fantastic_reading", kind="happy")
+        elif score.passed:
+            missed = ", ".join(score.missed[:3])
+            self.prompt_lbl.text = f"Almost! Try this little word: {missed}."
+            self._coach(score.missed[0])
+        else:
+            missed = ", ".join(score.missed[:3])
+            self.prompt_lbl.text = f"Try these words again: {missed}."
+            self._coach(score.missed[0] if score.missed else "")
+
+    def _coach(self, word):
+        item = None
+        if word:
+            for stage in (3, 4):
+                for candidate in app().content.items(stage):
+                    if candidate.label.lower() == word:
+                        item = candidate
+                        break
+                if item:
+                    break
+        phonemes = item.data.get("phonemes") if item else None
+        if word and app().audio.sound_out(word, phonemes):
+            return
+        if word and app().audio.word_path(word):
+            app().audio.narrate(word)
+        else:
+            self.mascot.say(NAV_LINES["retry_read"], key="retry_read", kind="encourage")
+
     def _read_along(self):
         """Karaoke highlight: speak each word and tint it as it's spoken."""
         if self._target and not self._locked:
@@ -85,6 +186,25 @@ class Stage5Screen(BaseScreen):
     def _render_choices(self):
         from ..ui.assets import content_icon
         choices = app().session.build_choices(self.STAGE, self._target)
+        want_icon = self._target.data.get("icon") or self._target.id
+        unique = [self._target]
+        seen = {want_icon}
+        for item in choices:
+            icon_id = item.data.get("icon") or item.id
+            if item.id == self._target.id or icon_id in seen:
+                continue
+            seen.add(icon_id)
+            unique.append(item)
+        if len(unique) < 2:
+            for item in app().content.items(self.STAGE):
+                icon_id = item.data.get("icon") or item.id
+                if icon_id not in seen:
+                    unique.append(item)
+                    seen.add(icon_id)
+                if len(unique) >= 3:
+                    break
+        choices = unique[:3]
+        app().session.rng.shuffle(choices)
         self.choice_row.cols = len(choices)
         self.choice_row.clear_widgets()
         for item in choices:

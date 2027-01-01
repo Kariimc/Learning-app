@@ -228,7 +228,7 @@
    "emoji": "",
    "color": "#9B5DE5",
    "narration": "jump",
-   "icon": "goat"
+   "icon": "jump"
   },
   {
    "id": "fly",
@@ -246,7 +246,7 @@
    "emoji": "",
    "color": "#FF9F1C",
    "narration": "look",
-   "icon": "reading_rabbit"
+   "icon": "look"
   },
   {
    "id": "play",
@@ -255,7 +255,7 @@
    "emoji": "",
    "color": "#3DDC97",
    "narration": "play",
-   "icon": "ball"
+   "icon": "play"
   },
   {
    "id": "the",
@@ -449,6 +449,87 @@
    "emoji": "",
    "color": "#5DC1F0",
    "narration": "and"
+  },
+  {
+   "id": "ship",
+   "label": "ship",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FF9F1C",
+   "narration": "ship"
+  },
+  {
+   "id": "chick",
+   "label": "chick",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FFD23F",
+   "narration": "chick"
+  },
+  {
+   "id": "shell",
+   "label": "shell",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FF8FB1",
+   "narration": "shell"
+  },
+  {
+   "id": "rain",
+   "label": "rain",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "rain"
+  },
+  {
+   "id": "boat",
+   "label": "boat",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#2E9BD6",
+   "narration": "boat"
+  },
+  {
+   "id": "bee",
+   "label": "bee",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#FFD23F",
+   "narration": "bee"
+  },
+  {
+   "id": "sheep",
+   "label": "sheep",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#F4E7C5",
+   "narration": "sheep"
+  },
+  {
+   "id": "bath",
+   "label": "bath",
+   "kind": "noun",
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "bath"
+  },
+  {
+   "id": "sings",
+   "label": "sings",
+   "kind": "verb",
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "sings",
+   "icon": "bird"
+  },
+  {
+   "id": "I",
+   "label": "I",
+   "kind": "sight",
+   "emoji": "",
+   "color": "#FFD23F",
+   "narration": "I"
   }
  ]
 }

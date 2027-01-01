@@ -127,6 +127,14 @@ class Icon(Widget):
         Line(points=[cx - s * 0.3, cy, cx - s * 0.05, cy - s * 0.28,
                      cx + s * 0.36, cy + s * 0.3], width=w * 1.2, cap="round", joint="round")
 
+    def _icon_mic(self, cx, cy, s, w):
+        RoundedRectangle(pos=(cx - s * 0.16, cy - s * 0.02), size=(s * 0.32, s * 0.46),
+                         radius=[s * 0.16])
+        Line(circle=(cx, cy - s * 0.02, s * 0.28, 200, 340), width=w, cap="round")
+        Line(points=[cx, cy - s * 0.30, cx, cy - s * 0.46], width=w, cap="round")
+        Line(points=[cx - s * 0.18, cy - s * 0.46, cx + s * 0.18, cy - s * 0.46],
+             width=w, cap="round")
+
     def _icon_star(self, cx, cy, s, w):
         pts = []
         for i in range(10):
