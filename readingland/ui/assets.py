@@ -130,7 +130,11 @@ def content_icon(item_id: Optional[str] = None, emoji: Optional[str] = None) -> 
     base = os.path.join(config.ASSETS_DIR, "images", "cards")
     cands = []
     if item_id:
+        # "Yo-yo" and "yo-yo" both resolve to the yoyo cutout.
+        slug = "".join(ch for ch in item_id.lower() if ch.isalnum() or ch == "_")
         cands += [os.path.join(base, f"icon_{item_id}" + ext) for ext in _IMAGE_EXTS]
+        if slug and slug != item_id:
+            cands += [os.path.join(base, f"icon_{slug}" + ext) for ext in _IMAGE_EXTS]
         # Content ids carry a category prefix (shape_circle, animal_dog...);
         # the cutouts are stored by bare name (icon_circle, icon_dog...).
         if "_" in item_id:
