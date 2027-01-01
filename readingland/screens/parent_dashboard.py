@@ -173,6 +173,14 @@ class ParentDashboardScreen(BaseScreen):
         stage = config.STAGE_BY_ID.get(a["stage"])
         if a["kind"] == "stage_unlock" and stage:
             return f"Unlocked {stage['title']}"
+        if a["kind"] == "reading":
+            stage = config.STAGE_BY_ID.get(a["stage"])
+            where = stage["title"] if stage else "Reading"
+            mark = "read every word" if a["correct"] else "needs another try"
+            missed = (a.get("payload") or "").replace(",", ", ")
+            if missed and not a["correct"]:
+                return f"{where}: read aloud ({mark}: {missed})"
+            return f"{where}: read aloud ({mark})"
         if a["kind"] == "reward":
             from ..core.rewards import BADGES, STICKERS
             kind, _, rid = (a["item"] or "").partition(":")

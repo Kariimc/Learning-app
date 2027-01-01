@@ -1,0 +1,67 @@
+"""Spoken-reading check.
+
+The child reads a sentence aloud. The app listens, turns the speech into words,
+and compares those words with the sentence on the page. Matching is ordinary
+Python so tests can score a reading without a microphone.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from difflib import SequenceMatcher
+from typing import List
+
+
+# Whisper often stretches a short word. Keep these aliases narrow so a wrong
+# word still counts as missed.
+_ALIASES = {
+    "bee": {"bee", "be"},
+    "rain": {"rain", "reign"},
+    "a": {"a", "uh"},
+    "i": {"i", "eye", "aye"},
+    "the": {"the", "da"},
+}
+
+
+def words_in(text: str) -> List[str]:
+    return re.findall(r"[a-z']+", (text or "").lower())
+
+
+@dataclass
+class ReadingScore:
+    expected: List[str]
+    heard: List[str]
+    matched: List[str]
+    missed: List[str]
+
+    @property
+    def passed(self) -> bool:
+        return bool(self.expected) and not self.missed
+
+
+def score_reading(expected: str, heard: str) -> ReadingScore:
+    """Score a heard reading against the sentence the child was asked to read.
+
+    A word counts when it appears in order. Extra sounds are ignored. A skipped
+    or swapped word stays in ``missed`` so the app can point at it.
+    """
+    want = words_in(expected)
+    got = words_in(heard)
+    # Align on the expected spelling so a stretched "beeee" can still match bee.
+    normalized = []
+    for heard_word in got:
+        hit = heard_word
+        for want_word, aliases in _ALIASES.items():
+            if heard_word in aliases:
+                hit = want_word
+                break
+        normalized.append(hit)
+    matcher = SequenceMatcher(a=want, b=normalized, autojunk=False)
+    matched: List[str] = []
+    missed: List[str] = []
+    for tag, i1, i2, _j1, _j2 in matcher.get_opcodes():
+        if tag == "equal":
+            matched.extend(want[i1:i2])
+        elif tag in ("replace", "delete"):
+            missed.extend(want[i1:i2])
+    return ReadingScore(expected=want, heard=normalized, matched=matched, missed=missed)

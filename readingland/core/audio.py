@@ -100,6 +100,23 @@ class AudioManager:
         if getattr(config, "ALLOW_TTS_FALLBACK", False):
             self._speak_tts(text)
 
+    def sound_out(self, word: str, phonemes) -> bool:
+        """Play each recorded sound, then the whole word. Used when a reading misses."""
+        paths = []
+        for phoneme in phonemes or []:
+            path = self.voice_path(f"sound_{phoneme}")
+            if not path:
+                paths = []
+                break
+            paths.append(path)
+        whole = self.word_path(word)
+        if whole:
+            paths.append(whole)
+        if not paths:
+            return False
+        self._play_files_seq(paths, gap=0.18)
+        return True
+
     def narrate_words(self, text: str) -> bool:
         """Speak ``text`` as a sequence of recorded word clips.
 

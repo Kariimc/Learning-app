@@ -18,16 +18,31 @@ def test_stage_one_and_phonics_have_voice(content):
     am = AudioManager(enabled=False)
     for it in content.items(1):
         assert am.word_path(it.label), it.id
-    assert len(content.items(3)) >= 12
+    assert len(content.items(3)) >= 18
+    ids = {it.id for it in content.items(3)}
+    for word in ("sheep", "ship", "fish", "shell", "chick", "bee", "boat"):
+        assert word in ids
     for it in content.items(3):
         assert am.word_path(it.label), it.id
         for ph in it.data["phonemes"]:
-            assert am.voice_path(f"sound_{ph[0]}"), ph
+            assert am.voice_path(f"sound_{ph}"), ph
     for it in content.items(4):
         assert am.word_path(it.label), it.id
         icon = it.data.get("icon")
         if icon:
             assert assets.content_icon(icon) or assets.character_image(icon), icon
+
+
+def test_later_books_use_words_the_child_has_met(content):
+    taught = {it.label.lower() for it in content.items(3)}
+    taught |= {it.label.lower() for it in content.items(4)}
+    taught |= {"i", "a"}
+    for book_id in ("story_ship", "story_rain_boat"):
+        book = content.item(6, book_id)
+        assert book and len(book.data["pages"]) >= 6
+        for page in book.data["pages"]:
+            for word in page["text"].replace(".", "").replace("!", "").split():
+                assert word.lower() in taught, f"{book_id}: {word}"
 
 
 def test_story_pages_have_art_and_a_tappable_object(content):

@@ -374,6 +374,68 @@
    "color": "#FF8FB1",
    "narration": "The pig sat on a mat.",
    "icon": "mat"
+  },
+  {
+   "id": "s_see_ship",
+   "label": "I see a ship.",
+   "words": [
+    "I",
+    "see",
+    "a",
+    "ship",
+    "."
+   ],
+   "emoji": "",
+   "color": "#FF9F1C",
+   "narration": "I see a ship.",
+   "icon": "ship"
+  },
+  {
+   "id": "s_boat_rain",
+   "label": "The boat is in the rain.",
+   "words": [
+    "The",
+    "boat",
+    "is",
+    "in",
+    "the",
+    "rain",
+    "."
+   ],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "narration": "The boat is in the rain.",
+   "icon": "boat"
+  },
+  {
+   "id": "s_see_bee",
+   "label": "I see a bee.",
+   "words": [
+    "I",
+    "see",
+    "a",
+    "bee",
+    "."
+   ],
+   "emoji": "",
+   "color": "#FFD23F",
+   "narration": "I see a bee.",
+   "icon": "bee"
+  },
+  {
+   "id": "s_sheep_big",
+   "label": "The sheep is big.",
+   "words": [
+    "The",
+    "sheep",
+    "is",
+    "big",
+    "."
+   ],
+   "emoji": "",
+   "color": "#F4E7C5",
+   "narration": "The sheep is big.",
+   "icon": "sheep"
   }
  ]
 }

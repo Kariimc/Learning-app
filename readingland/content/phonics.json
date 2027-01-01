@@ -2,7 +2,7 @@
  "id": "phonics",
  "title": "Sound Forest",
  "stage": 3,
- "description": "CVC blending, word building, and beginning sounds. Each word breaks into phonemes the child taps, builds, or matches.",
+ "description": "CVC words, then digraphs and vowel teams. The child blends, builds, and matches beginning sounds.",
  "items": [
   {
    "id": "cat",
@@ -246,6 +246,178 @@
     "up"
    ],
    "narration": "kuh, uh, puh. cup!"
+  },
+  {
+   "id": "sheep",
+   "label": "sheep",
+   "phonemes": [
+    "sh",
+    "ee",
+    "p"
+   ],
+   "graphemes": [
+    "sh",
+    "ee",
+    "p"
+   ],
+   "sounds": [
+    "sh",
+    "ee",
+    "puh"
+   ],
+   "emoji": "",
+   "color": "#F4E7C5",
+   "rhymes": [
+    "bee"
+   ],
+   "narration": "sh, ee, puh. sheep!"
+  },
+  {
+   "id": "bee",
+   "label": "bee",
+   "phonemes": [
+    "b",
+    "ee"
+   ],
+   "graphemes": [
+    "b",
+    "ee"
+   ],
+   "sounds": [
+    "buh",
+    "ee"
+   ],
+   "emoji": "",
+   "color": "#FFD23F",
+   "rhymes": [
+    "sheep"
+   ],
+   "narration": "buh, ee. bee!"
+  },
+  {
+   "id": "boat",
+   "label": "boat",
+   "phonemes": [
+    "b",
+    "oa",
+    "t"
+   ],
+   "graphemes": [
+    "b",
+    "oa",
+    "t"
+   ],
+   "sounds": [
+    "buh",
+    "oh",
+    "tuh"
+   ],
+   "emoji": "",
+   "color": "#5DC1F0",
+   "rhymes": [
+    "coat"
+   ],
+   "narration": "buh, oh, tuh. boat!"
+  },
+  {
+   "id": "ship",
+   "label": "ship",
+   "phonemes": [
+    "sh",
+    "i",
+    "p"
+   ],
+   "graphemes": [
+    "sh",
+    "i",
+    "p"
+   ],
+   "sounds": [
+    "sh",
+    "ih",
+    "puh"
+   ],
+   "emoji": "",
+   "color": "#FF9F1C",
+   "rhymes": [
+    "chick"
+   ],
+   "narration": "sh, ih, puh. ship!"
+  },
+  {
+   "id": "fish",
+   "label": "fish",
+   "phonemes": [
+    "f",
+    "i",
+    "sh"
+   ],
+   "graphemes": [
+    "f",
+    "i",
+    "sh"
+   ],
+   "sounds": [
+    "fff",
+    "ih",
+    "sh"
+   ],
+   "emoji": "",
+   "color": "#2E9BD6",
+   "rhymes": [
+    "ship"
+   ],
+   "narration": "fff, ih, sh. fish!"
+  },
+  {
+   "id": "shell",
+   "label": "shell",
+   "phonemes": [
+    "sh",
+    "e",
+    "l"
+   ],
+   "graphemes": [
+    "sh",
+    "e",
+    "ll"
+   ],
+   "sounds": [
+    "sh",
+    "eh",
+    "lll"
+   ],
+   "emoji": "",
+   "color": "#FF8FB1",
+   "rhymes": [
+    "bell"
+   ],
+   "narration": "sh, eh, lll. shell!"
+  },
+  {
+   "id": "chick",
+   "label": "chick",
+   "phonemes": [
+    "ch",
+    "i",
+    "k"
+   ],
+   "graphemes": [
+    "ch",
+    "i",
+    "ck"
+   ],
+   "sounds": [
+    "ch",
+    "ih",
+    "kuh"
+   ],
+   "emoji": "",
+   "color": "#FFD23F",
+   "rhymes": [
+    "ship"
+   ],
+   "narration": "ch, ih, kuh. chick!"
   }
  ]
 }

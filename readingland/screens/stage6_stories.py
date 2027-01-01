@@ -24,7 +24,7 @@ from ..core.voice_lines import NAV_LINES
 from ..ui import particles
 from ..ui.assets import card_image, content_icon, ui_image
 from ..ui.icons import IconButton
-from ..ui.widgets import (GlyphTile, Mascot, RoundedCard, WordLine, text_label, texture)
+from ..ui.widgets import (GlyphTile, Mascot, RoundedCard, WordLine, text_label)
 from .base import BaseScreen, app
 
 
@@ -42,7 +42,9 @@ class ArtPanel(Widget):
             self.set_source(source)
 
     def set_source(self, source):
-        self._tex = texture(source)
+        # Mipmapped regions of non-power-of-two art can leave the page half black.
+        from kivy.core.image import Image as CoreImage
+        self._tex = CoreImage(source, mipmap=False).texture if source else None
         self._sync()
 
     def _sync(self, *_):
@@ -99,6 +101,7 @@ class Stage6Screen(BaseScreen):
         self._book: Optional[ContentItem] = None
         self._page = 0
         self._finished = False
+        self._listening = False
         super().__init__(**kwargs)
 
     def build(self):
@@ -156,11 +159,15 @@ class Stage6Screen(BaseScreen):
                                    bg_color=list(config.PALETTE["sun"]),
                                    icon_color=list(config.PALETTE["ink"]),
                                    on_tap=lambda *_: self._read_page())
+        self.listen_btn = IconButton(icon="mic", size_hint=(1, 1.0),
+                                     bg_color=list(config.PALETTE["mint"]),
+                                     icon_color=list(config.PALETTE["ink"]),
+                                     on_tap=lambda *_: self._listen_page())
         self.next_btn = IconButton(icon="next", size_hint=(1, 1.0),
                                    bg_color=list(config.PALETTE["mint"]),
                                    icon_color=list(config.PALETTE["ink"]),
                                    on_tap=lambda *_: self._turn(1))
-        for b in (self.prev_btn, self.read_btn, self.next_btn):
+        for b in (self.prev_btn, self.read_btn, self.listen_btn, self.next_btn):
             b.size_hint = (1, 1)
             nav.add_widget(b)
         side.add_widget(nav)
@@ -260,6 +267,67 @@ class Stage6Screen(BaseScreen):
             self.later(self._read_page, 0.35)
         else:
             self.page_text.text += " - your turn to read!"
+
+    def _listen_page(self):
+        pages = self._pages()
+        if not pages or self._finished or self._listening:
+            return
+        from readingland.core.listen import listener_ready
+        if not listener_ready():
+            self.page_text.text = "The listening helper is not ready on this tablet."
+            return
+        self._listening = True
+        self._listen_expected = pages[self._page].get("text", "")
+        self.page_text.text = "Read this page out loud. Tap a word to hear it."
+        prompt = app().audio.voice_path("read")
+        if prompt:
+            app().audio.narrate("Read.", key="read")
+            self.later(self._begin_listen, app().audio.clip_length(prompt, 0.8) + 0.2)
+        else:
+            self._begin_listen()
+
+    def _begin_listen(self):
+        if not self._listening:
+            return
+        self.page_text.text = "I am listening."
+        expected = getattr(self, "_listen_expected", "")
+        import threading
+        from readingland.core.listen import listen_once
+
+        def work():
+            heard = listen_once(10.0)
+            from kivy.clock import Clock
+            Clock.schedule_once(lambda *_: self._heard_page(expected, heard), 0)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _heard_page(self, expected, heard):
+        self._listening = False
+        if not heard:
+            self.page_text.text = "I could not hear a reading. Tap the microphone and try again."
+            return
+        from readingland.core.speech import score_reading
+        score = score_reading(expected, heard)
+        self.text_box.mark_reading(score.matched, score.missed)
+        if self._book:
+            app().session.db.log_event(
+                app().session.pid, "reading", stage=self.STAGE, item_id=self._book.id,
+                correct=score.passed, payload=",".join(score.missed),
+            )
+        if score.passed:
+            self.page_text.text = "You read every word!"
+            self.reader_mascot.say("You read every word!", key="ln_you_did_it", kind="happy")
+        else:
+            missed = ", ".join(score.missed[:3])
+            self.page_text.text = f"Try these words again: {missed}."
+            word = score.missed[0] if score.missed else ""
+            item = app().content.item(3, word) if word else None
+            phonemes = item.data.get("phonemes") if item else None
+            if not (word and app().audio.sound_out(word, phonemes)):
+                if word and app().audio.word_path(word):
+                    app().audio.narrate(word)
+                else:
+                    self.reader_mascot.say(NAV_LINES["retry_read"], key="retry_read", kind="encourage")
 
     def _read_page(self):
         if self._pages() and not self._finished:

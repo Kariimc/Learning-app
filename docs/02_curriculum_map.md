@@ -43,10 +43,11 @@ Stage 5  SENTENCE READING     ──►  Stage 6  STORY READING
 ### Stage 3 — Phonics Foundations (Sound Forest)
 - **Goal:** **phonemic awareness + blending** — the single biggest predictor of
   reading success. Beginning/ending sounds, rhyming families, sound blending.
-- **Content:** 12 CVC words, each split into phonemes with per-phoneme sounds and
-  rhyme families.
-- **Activity:** blend the sounds left-to-right (`c-a-t`), build the word from
-  letter tiles, or match a beginning sound to a picture.
+- **Content:** CVC words, then digraphs (`sh`, `ch`) and vowel teams
+  (`ee`, `oa`) in words such as sheep, ship, fish, shell, chick, bee, and boat,
+  each split into phonemes with per-phoneme sounds and rhyme families.
+- **Activity:** blend the sounds left-to-right (`c-a-t`, then `sh-ee-p`), build
+  the word from letter tiles, or match a beginning sound to a picture.
 - **Mastery skill:** orally blend phonemes into a word and map it to meaning.
 
 ### Stage 4 — Word Reading (Word Town)
@@ -61,16 +62,17 @@ Stage 5  SENTENCE READING     ──►  Stage 6  STORY READING
 - **Content:** simple sentences built **only from words the child has met**
   ("The cat runs.", "The bird can fly.").
 - **Activity:** karaoke read-along — each word highlights as it's spoken — then
-  match the sentence to a picture (comprehension check).
+  the child can read the sentence aloud for a spoken check, and match the
+  sentence to a picture.
 - **Mastery skill:** read a full sentence and connect it to meaning.
 
 ### Stage 6 — Story Reading (Story Sky)
 - **Goal:** comprehension, stamina, joy of reading; print concepts (pages,
   left-to-right, return sweep).
-- **Content:** very short multi-page interactive storybooks with one tappable
-  object per page.
-- **Activity:** read-along with word highlighting and character voices; turn
-  pages; match the story sentence to a picture; finish the book.
+- **Content:** short interactive storybooks, including six-page books that use
+  digraphs and vowel teams, with one tappable object per page.
+- **Activity:** read-along with word highlighting; read a page aloud for a
+  spoken check; turn pages; match the story sentence to a picture; finish the book.
 - **Mastery skill:** read a short book start-to-finish with support fading.
 
 ## Skill scaffolding within every activity

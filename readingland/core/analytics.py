@@ -106,8 +106,8 @@ class Analytics:
 
     def _recent(self, profile_id: int, limit: int = 12) -> List[dict]:
         rows = self.db.query_all(
-            "SELECT ts, kind, stage, item_id, correct FROM events "
-            "WHERE profile_id=? AND kind IN ('answer','reward','stage_unlock') "
+            "SELECT ts, kind, stage, item_id, correct, payload FROM events "
+            "WHERE profile_id=? AND kind IN ('answer','reward','stage_unlock','reading') "
             "ORDER BY ts DESC LIMIT ?",
             (profile_id, limit),
         )
@@ -119,6 +119,7 @@ class Analytics:
                 "stage": r["stage"],
                 "item": r["item_id"],
                 "correct": None if r["correct"] is None else bool(r["correct"]),
+                "payload": r["payload"] or "",
             })
         return out
 

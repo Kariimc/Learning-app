@@ -613,6 +613,31 @@ class WordLine(RoundedCard):
         self.add_widget(Widget(size_hint_x=1))
         self._fit()
 
+    def on_touch_down(self, touch):
+        if self.collide_point(*touch.pos):
+            for word, lbl in zip(self.words, self.labels):
+                if lbl.collide_point(*touch.pos):
+                    audio = app().audio if app() else None
+                    if audio:
+                        audio.narrate(word)
+                    return True
+        return super().on_touch_down(touch)
+
+    def mark_reading(self, matched, missed):
+        """Color words the child read and words that still need another try."""
+        matched_left = list(matched)
+        missed_left = list(missed)
+        for word, lbl in zip(self.words, self.labels):
+            key = "".join(ch for ch in word.lower() if ch.isalpha() or ch == "'")
+            if key and matched_left and key == matched_left[0]:
+                lbl.color = config.PALETTE["mint"]
+                matched_left.pop(0)
+            elif key and key in missed_left:
+                lbl.color = config.PALETTE["coral"]
+                missed_left.remove(key)
+            else:
+                lbl.color = config.PALETTE["ink"]
+
     def _fit(self, *_):
         if not self.words:
             return

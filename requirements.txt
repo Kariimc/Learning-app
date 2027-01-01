@@ -7,5 +7,11 @@ kivy[base]==2.3.1          # touchscreen UI framework
 # app degrades to on-screen captions if no TTS backend is present.
 pyttsx3==2.90 ; platform_system != "Android"
 
+# --- Spoken reading check (desktop). Optional on device builds. ----------
+# faster-whisper listens to a read-aloud and scores the words. The first
+# listen downloads the small.en model. Without it the lesson still runs.
+faster-whisper>=1.0 ; platform_system != "Android"
+numpy>=1.24
+
 # --- Dev / test only -------------------------------------------------------
 pytest>=8.0
